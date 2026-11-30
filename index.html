@@ -39,9 +39,10 @@ a{color:#fff}small,.mut{color:var(--mut);font-size:.8rem}
 .rc{display:flex;align-items:center;gap:10px;margin-top:10px}.rc input{flex:1}
 .rc button{border:0;border-radius:10px;padding:8px 14px;background:rgba(255,255,255,.3);color:#fff;font-size:1rem;cursor:pointer}
 .rose{display:flex;flex-wrap:wrap;align-items:center;gap:16px}.rose svg{width:230px;max-width:100%}.rose #rosetxt{flex:1;min-width:160px}
-.tw{max-height:380px;overflow-y:auto;border-radius:10px}
+.tw{max-height:380px;overflow:auto;border-radius:10px}
 #ttab{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 #ttab th{position:sticky;top:0;background:rgba(30,40,60,.85);font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;padding:8px 6px}
+#ttab{font-size:.88rem}
 #ttab td{text-align:center;padding:7px 6px;border-top:1px solid rgba(255,255,255,.15)}
 #ttab td:first-child,#ttab th:first-child{text-align:left}
 #ttab tr.now td{background:rgba(255,255,255,.18)}
@@ -62,7 +63,7 @@ a{color:#fff}small,.mut{color:var(--mut);font-size:.8rem}
 <small id="rinfo"></small></section>
 <section class="card"><h2>Temperatur: Modellvergleich (48 h)</h2><canvas id="cmp"></canvas><small>Je näher die Linien beieinander liegen, desto sicherer die Prognose.</small></section>
 <section class="card"><h2>Konsens-Prognose (3 Modelle)</h2><div class="grid" id="consum"></div><canvas id="cons" style="margin-top:12px"></canvas><small>Linie = Mittelwert der Modelle, Fläche = Spannweite (Unsicherheit). Je schmaler, desto einiger sind sich die Modelle.</small></section>
-<section class="card"><h2>Temperaturen je Stunde (48 h)</h2><div class="tw"><table id="ttab"></table></div><small>Konsens = Mittelwert der Modelle · ICON-D2 reicht nur ca. 48 Stunden.</small></section>
+<section class="card"><h2>Temperaturen je Stunde (48 h)</h2><div class="tw"><table id="ttab"></table></div><small>Temperatur in °C und Niederschlag (mm pro Stunde, „–“ = kein Niederschlag) als Konsens, d. h. Mittelwert der Modelle · Wind und Böen in km/h (Hauptmodell).</small></section>
 <section class="card"><h2>Niederschlag (48 h)</h2><canvas id="rain"></canvas></section>
 <section class="card"><h2>Windrose</h2><div class="rose"><div id="rose"></div><div id="rosetxt"></div></div></section>
 <section class="card"><h2>7 Tage</h2><div id="days"></div></section>
@@ -159,7 +160,7 @@ function rose(m){
   const top=cnt.indexOf(Math.max(...cnt)),tot=cnt.reduce((a,b)=>a+b,0)||1,avgAll=sp.reduce((a,b)=>a+b,0)/tot;
   $("rosetxt").innerHTML=`<b style="font-size:1.3rem">Wind aus ${dir(cur)} (${r(cur)}°)</b><br><span class="mut">aktuell ${r(m.current.wind_speed_10m)} km/h</span><br><br>Nächste 24 h:<br>Hauptrichtung <b>${dir(top*45)}</b><br>Ø ${r(avgAll)} km/h · Böen bis ${r(gmax)} km/h<br><small>Die Keile zeigen, aus welcher Richtung der Wind in den nächsten 24 h wie oft weht (Länge) und wie stark (Farbe: blau schwach, rot stark). Der weiße Strich zeigt die aktuelle Richtung.</small>`;
 }
-function cons(c){
+function cons(c,m){
   const H=c.hourly,k=H.time.findIndex(x=>new Date(x)>=new Date(Date.now()-36e5)),M=["icon_d2","ecmwf_ifs025","gfs_seamless"];
   const mean=[],lo=[],hi=[],spread=[];
   for(let i=0;i<48;i++){const v=M.map(x=>H["temperature_2m_"+x]?.[k+i]).filter(x=>x!=null);
@@ -170,11 +171,15 @@ function cons(c){
   const ps=sums.length?sums.reduce((p,q)=>p+q,0)/sums.length:null;
   $("consum").innerHTML=[["Temperatur 24 h",ok.length?r(Math.min(...ok))+"° bis "+r(Math.max(...ok))+"°":"–"],["Niederschlag 24 h",ps==null?"–":r(ps,1)+" mm"+(sums.length>1?" ("+r(Math.min(...sums),1)+"–"+r(Math.max(...sums),1)+")":"")],["Modell­übereinstimmung",conf]].map(([a,b])=>`<div><b>${b}</b><span>${a}</span></div>`).join("");
   const f1=v=>v==null?"–":(Object.is(+v.toFixed(1),-0)?0:v).toFixed(1).replace(".",",").replace("-0,0","0,0")+"°";
+  const W=m.hourly,wi={};W.time.forEach((x,j)=>wi[x]=j);
+  const f2=v=>v==null?"–":v<.05?"–":v.toFixed(1).replace(".",",");
+  const extra=t=>{const pv=M.map(x=>H["precipitation_"+x]?.[k+H.time.slice(k).indexOf(t)]).filter(x=>x!=null),p=pv.length?pv.reduce((a,b)=>a+b,0)/pv.length:null,j=wi[t];
+    return `<td>${f2(p)}</td><td>${j==null?"–":r(W.wind_speed_10m[j])+" "+dir(W.wind_direction_10m[j])}</td><td>${j==null?"–":r(W.wind_gusts_10m[j])}</td>`};
   let rows="",last="";
   for(let i=0;i<48;i++){const t=H.time[k+i];if(!t)break;const dd=t.slice(0,10);
     if(dd!==last){last=dd;rows+=`<tr class="dy"><td colspan="5">${new Date(t).toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"})}</td></tr>`}
-    rows+=`<tr${i===0?' class="now"':""}><td>${hh(t)}</td><td><b>${f1(mean[i])}</b></td>${M.map(x=>`<td>${f1(H["temperature_2m_"+x]?.[k+i])}</td>`).join("")}</tr>`}
-  $("ttab").innerHTML='<thead><tr><th>Uhr</th><th>Konsens</th><th>ICON-D2</th><th>ECMWF</th><th>GFS</th></tr></thead><tbody>'+rows+'</tbody>';
+    rows+=`<tr${i===0?' class="now"':""}><td>${hh(t)}</td><td><b>${f1(mean[i])}</b></td>${extra(t)}</tr>`}
+  $("ttab").innerHTML='<thead><tr><th>Uhr</th><th>Temp.</th><th>mm</th><th>Wind</th><th>Böen</th></tr></thead><tbody>'+rows+'</tbody>';
   const o={plugins:{legend:{labels:{color:"#fff",filter:i=>i.datasetIndex>0}}},scales:{x:{ticks:{color:"#fff",maxTicksLimit:8},grid:{display:false}},y:{ticks:{color:"#fff"},grid:{color:"rgba(255,255,255,.15)"}}}};
   ch.push(new Chart($("cons"),{type:"line",data:{labels:H.time.slice(k,k+48).map(hh),datasets:[
     {label:"min",data:lo,borderWidth:0,pointRadius:0,fill:false},
@@ -183,7 +188,7 @@ function cons(c){
 }
 let ch=[];
 function chart(m,c){
-  ch.forEach(x=>x.destroy());ch=[];cons(c);
+  ch.forEach(x=>x.destroy());ch=[];cons(c,m);
   const H=c.hourly,k=H.time.findIndex(x=>new Date(x)>=new Date(Date.now()-36e5)),L=H.time.slice(k,k+48).map(hh);
   const col={icon_d2:"#ffd166",ecmwf_ifs025:"#06d6a0",gfs_seamless:"#ef476f"},nm={icon_d2:"DWD ICON-D2",ecmwf_ifs025:"ECMWF",gfs_seamless:"GFS"};
   const ds=Object.keys(nm).filter(x=>H["temperature_2m_"+x]).map(x=>({label:nm[x],data:H["temperature_2m_"+x].slice(k,k+48),borderColor:col[x],pointRadius:0,tension:.3,borderWidth:2}));
