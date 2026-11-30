@@ -39,6 +39,13 @@ a{color:#fff}small,.mut{color:var(--mut);font-size:.8rem}
 .rc{display:flex;align-items:center;gap:10px;margin-top:10px}.rc input{flex:1}
 .rc button{border:0;border-radius:10px;padding:8px 14px;background:rgba(255,255,255,.3);color:#fff;font-size:1rem;cursor:pointer}
 .rose{display:flex;flex-wrap:wrap;align-items:center;gap:16px}.rose svg{width:230px;max-width:100%}.rose #rosetxt{flex:1;min-width:160px}
+.tw{max-height:380px;overflow-y:auto;border-radius:10px}
+#ttab{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#ttab th{position:sticky;top:0;background:rgba(30,40,60,.85);font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;padding:8px 6px}
+#ttab td{text-align:center;padding:7px 6px;border-top:1px solid rgba(255,255,255,.15)}
+#ttab td:first-child,#ttab th:first-child{text-align:left}
+#ttab tr.now td{background:rgba(255,255,255,.18)}
+#ttab tr.dy td{background:rgba(255,255,255,.1);font-weight:600;text-align:left}
 .moon{display:flex;align-items:center;gap:12px;margin-top:14px}
 .cams img{width:100%;border-radius:12px;margin-top:8px}
 </style>
@@ -55,6 +62,7 @@ a{color:#fff}small,.mut{color:var(--mut);font-size:.8rem}
 <small id="rinfo"></small></section>
 <section class="card"><h2>Temperatur: Modellvergleich (48 h)</h2><canvas id="cmp"></canvas><small>Je näher die Linien beieinander liegen, desto sicherer die Prognose.</small></section>
 <section class="card"><h2>Konsens-Prognose (3 Modelle)</h2><div class="grid" id="consum"></div><canvas id="cons" style="margin-top:12px"></canvas><small>Linie = Mittelwert der Modelle, Fläche = Spannweite (Unsicherheit). Je schmaler, desto einiger sind sich die Modelle.</small></section>
+<section class="card"><h2>Temperaturen je Stunde (48 h)</h2><div class="tw"><table id="ttab"></table></div><small>Konsens = Mittelwert der Modelle · ICON-D2 reicht nur ca. 48 Stunden.</small></section>
 <section class="card"><h2>Niederschlag (48 h)</h2><canvas id="rain"></canvas></section>
 <section class="card"><h2>Windrose</h2><div class="rose"><div id="rose"></div><div id="rosetxt"></div></div></section>
 <section class="card"><h2>7 Tage</h2><div id="days"></div></section>
@@ -161,6 +169,12 @@ function cons(c){
   const sp=spread.length?spread.reduce((p,q)=>p+q,0)/spread.length:null,conf=sp==null?"–":sp<1.5?"hoch":sp<3.5?"mittel":"gering";
   const ps=sums.length?sums.reduce((p,q)=>p+q,0)/sums.length:null;
   $("consum").innerHTML=[["Temperatur 24 h",ok.length?r(Math.min(...ok))+"° bis "+r(Math.max(...ok))+"°":"–"],["Niederschlag 24 h",ps==null?"–":r(ps,1)+" mm"+(sums.length>1?" ("+r(Math.min(...sums),1)+"–"+r(Math.max(...sums),1)+")":"")],["Modell­übereinstimmung",conf]].map(([a,b])=>`<div><b>${b}</b><span>${a}</span></div>`).join("");
+  const f1=v=>v==null?"–":(Object.is(+v.toFixed(1),-0)?0:v).toFixed(1).replace(".",",").replace("-0,0","0,0")+"°";
+  let rows="",last="";
+  for(let i=0;i<48;i++){const t=H.time[k+i];if(!t)break;const dd=t.slice(0,10);
+    if(dd!==last){last=dd;rows+=`<tr class="dy"><td colspan="5">${new Date(t).toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"})}</td></tr>`}
+    rows+=`<tr${i===0?' class="now"':""}><td>${hh(t)}</td><td><b>${f1(mean[i])}</b></td>${M.map(x=>`<td>${f1(H["temperature_2m_"+x]?.[k+i])}</td>`).join("")}</tr>`}
+  $("ttab").innerHTML='<thead><tr><th>Uhr</th><th>Konsens</th><th>ICON-D2</th><th>ECMWF</th><th>GFS</th></tr></thead><tbody>'+rows+'</tbody>';
   const o={plugins:{legend:{labels:{color:"#fff",filter:i=>i.datasetIndex>0}}},scales:{x:{ticks:{color:"#fff",maxTicksLimit:8},grid:{display:false}},y:{ticks:{color:"#fff"},grid:{color:"rgba(255,255,255,.15)"}}}};
   ch.push(new Chart($("cons"),{type:"line",data:{labels:H.time.slice(k,k+48).map(hh),datasets:[
     {label:"min",data:lo,borderWidth:0,pointRadius:0,fill:false},
