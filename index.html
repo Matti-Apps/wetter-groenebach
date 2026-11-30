@@ -47,6 +47,8 @@ a{color:#fff}small,.mut{color:var(--mut);font-size:.8rem}
 #ttab td:first-child,#ttab th:first-child{text-align:left}
 #ttab tr.now td{background:rgba(255,255,255,.18)}
 #ttab tr.dy td{background:rgba(255,255,255,.1);font-weight:600;text-align:left}
+.pol{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.14);border-radius:14px;padding:10px 12px;margin-bottom:12px}
+.pol .pi{font-size:1.8rem}.pol b{font-size:1.1rem}
 .moon{display:flex;align-items:center;gap:12px;margin-top:14px}
 .cams img{width:100%;border-radius:12px;margin-top:8px}
 </style>
@@ -56,14 +58,14 @@ a{color:#fff}small,.mut{color:var(--mut);font-size:.8rem}
 <header><h1>📍 Grönebach · Winterberg · 650 m</h1>
 <div class="ico" id="ico">…</div><div class="big" id="temp">–</div><div id="desc">Lade Daten…</div><small id="feels"></small></header>
 <div id="warnings"></div>
-<section class="card"><h2>Aktuell</h2><div class="grid" id="now"></div></section>
+<section class="card"><h2>Aktuell</h2><div id="pollen" class="pol"></div><div class="grid" id="now"></div></section>
 <section class="card"><h2>Nächste 24 Stunden</h2><div class="scroll" id="hours"></div></section>
 <section class="card"><h2>Niederschlagsradar</h2><div id="map"></div>
 <div class="rc"><button id="play" aria-label="Start/Pause">⏸</button><input type="range" id="slider" min="0" max="0" value="0" aria-label="Zeitpunkt"><b id="rtime">–</b></div>
 <small id="rinfo"></small></section>
 <section class="card"><h2>Temperatur: Modellvergleich (48 h)</h2><canvas id="cmp"></canvas><small>Je näher die Linien beieinander liegen, desto sicherer die Prognose.</small></section>
 <section class="card"><h2>Konsens-Prognose (3 Modelle)</h2><div class="grid" id="consum"></div><canvas id="cons" style="margin-top:12px"></canvas><small>Linie = Mittelwert der Modelle, Fläche = Spannweite (Unsicherheit). Je schmaler, desto einiger sind sich die Modelle.</small></section>
-<section class="card"><h2>Temperaturen je Stunde (48 h)</h2><div class="tw"><table id="ttab"></table></div><small>Temperatur in °C und Niederschlag (mm pro Stunde, „–“ = kein Niederschlag) als Konsens, d. h. Mittelwert der Modelle · Wind und Böen in km/h (Hauptmodell) · der Pfeil zeigt, in welche Richtung der Wind weht.</small></section>
+<section class="card"><h2>Temperaturen je Stunde (48 h)</h2><div class="tw"><table id="ttab"></table></div><small>Temperatur in °C und Niederschlag (mm pro Stunde, „–“ = kein Niederschlag) als Konsens, d. h. Mittelwert der Modelle · gefühlte Temperatur und Wind (km/h) aus dem Hauptmodell · der Pfeil zeigt, in welche Richtung der Wind weht.</small></section>
 <section class="card"><h2>Niederschlag (48 h)</h2><canvas id="rain"></canvas></section>
 <section class="card"><h2>Windrose</h2><div class="rose"><div id="rose"></div><div id="rosetxt"></div></div></section>
 <section class="card"><h2>7 Tage</h2><div id="days"></div></section>
@@ -73,7 +75,7 @@ a{color:#fff}small,.mut{color:var(--mut);font-size:.8rem}
 <script type="text/javascript">if(window.PmaxThumbnail){PmaxThumbnail.place({"instance":4055334});}</script></div>
 <div id="cams"></div></section>
 <section class="card"><h2>❄️ Schnee</h2><div class="grid" id="snow"></div><small>Schneefallgrenze: Höhe, ab der Niederschlag als Schnee fällt (Grönebach liegt auf ca. 650 m).</small></section>
-<p class="mut" style="text-align:center">Daten: Open-Meteo (DWD ICON, ECMWF, GFS), Brightsky/DWD, Radar vom <a href="https://www.dwd.de/copyright" target="_blank" rel="noopener">Deutschen Wetterdienst</a> (Ersatz: RainViewer), Karte © OpenStreetMap, Sonne/Mond berechnet mit SunCalc. Keine amtliche Warnung – maßgeblich ist <a href="https://www.dwd.de">dwd.de</a>.<br><span id="stand"></span></p>
+<p class="mut" style="text-align:center">Daten: Open-Meteo (DWD ICON, ECMWF, GFS), Brightsky/DWD, Radar vom <a href="https://www.dwd.de/copyright" target="_blank" rel="noopener">Deutschen Wetterdienst</a> (Ersatz: RainViewer), Karte © OpenStreetMap, Pollen: CAMS über Open-Meteo, Sonne/Mond berechnet mit SunCalc. Keine amtliche Warnung – maßgeblich ist <a href="https://www.dwd.de">dwd.de</a>.<br><span id="stand"></span></p>
 </main>
 <script>
 // ===== EINSTELLUNGEN – hier darfst du ändern =====
@@ -120,7 +122,7 @@ async function main(){
   const base=`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&elevation=${HOEHE}&timezone=Europe%2FBerlin&wind_speed_unit=kmh`;
   try{
     const [m,c]=await Promise.all([
-      get(base+"&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,cloud_cover,precipitation,is_day&hourly=temperature_2m,precipitation,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation_probability,weather_code,snow_depth,freezing_level_height,snowfall,snowfall_height&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,sunshine_duration,wind_gusts_10m_max,uv_index_max,sunrise,sunset&forecast_days=7"),
+      get(base+"&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,cloud_cover,precipitation,is_day&hourly=temperature_2m,apparent_temperature,precipitation,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation_probability,weather_code,snow_depth,freezing_level_height,snowfall,snowfall_height&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,sunshine_duration,wind_gusts_10m_max,uv_index_max,sunrise,sunset&forecast_days=7"),
       get(base+"&hourly=temperature_2m,precipitation&models=icon_d2,ecmwf_ifs025,gfs_seamless&forecast_days=3")
     ]);
     render(m);chart(m,c);
@@ -131,7 +133,7 @@ async function main(){
     if(s){const o=JSON.parse(s);render(o.m);chart(o.m,o.c);$("stand").textContent="⚠️ Offline – letzter Stand: "+new Date(o.t).toLocaleString("de-DE")}
     else $("desc").textContent="Daten konnten nicht geladen werden. Bitte später erneut versuchen.";
   }
-  warnings();webcams();
+  warnings();webcams();pollen();
 }
 function render(m){
   rose(m);
@@ -178,13 +180,13 @@ function cons(c,m){
   const W=m.hourly,wi={};W.time.forEach((x,j)=>wi[x]=j);
   const f2=v=>v==null?"–":v<.05?"–":v.toFixed(1).replace(".",",");
   const extra=t=>{const pv=M.map(x=>H["precipitation_"+x]?.[k+H.time.slice(k).indexOf(t)]).filter(x=>x!=null),p=pv.length?pv.reduce((a,b)=>a+b,0)/pv.length:null,j=wi[t];
-    return `<td>${f2(p)}</td><td>${j==null?"–":r(W.wind_speed_10m[j])}</td><td>${j==null?"–":arrow(W.wind_direction_10m[j])}</td><td>${j==null?"–":r(W.wind_gusts_10m[j])}</td>`};
+    return `<td>${f2(p)}</td><td>${j==null?"–":r(W.wind_speed_10m[j])}</td><td>${j==null?"–":arrow(W.wind_direction_10m[j])}</td>`};
   const arrow=d=>`<svg width="20" height="20" viewBox="0 0 24 24" style="transform:rotate(${d+180}deg);vertical-align:middle" role="img" aria-label="Wind aus ${dir(d)}"><title>Wind aus ${dir(d)} (${r(d)}°)</title><path d="M12 3v18M12 3l-6 7M12 3l6 7" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   let rows="",last="";
   for(let i=0;i<48;i++){const t=H.time[k+i];if(!t)break;const dd=t.slice(0,10);
     if(dd!==last){last=dd;rows+=`<tr class="dy"><td colspan="6">${new Date(t).toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"})}</td></tr>`}
-    rows+=`<tr${i===0?' class="now"':""}><td>${hh(t)}</td><td><b>${f1(mean[i])}</b></td>${extra(t)}</tr>`}
-  $("ttab").innerHTML='<thead><tr><th>Uhr</th><th>Temp.</th><th>mm</th><th>Wind</th><th>Richt.</th><th>Böen</th></tr></thead><tbody>'+rows+'</tbody>';
+    rows+=`<tr${i===0?' class="now"':""}><td>${hh(t)}</td><td><b>${f1(mean[i])}</b></td><td>${f1(W.apparent_temperature?.[wi[t]])}</td>${extra(t)}</tr>`}
+  $("ttab").innerHTML='<thead><tr><th>Uhr</th><th>Temp.</th><th>Gefühlt</th><th>mm</th><th>Wind</th><th>Richt.</th></tr></thead><tbody>'+rows+'</tbody>';
   const o={plugins:{legend:{labels:{color:"#fff",filter:i=>i.datasetIndex>0}}},scales:{x:{ticks:{color:"#fff",maxTicksLimit:8},grid:{display:false}},y:{ticks:{color:"#fff"},grid:{color:"rgba(255,255,255,.15)"}}}};
   ch.push(new Chart($("cons"),{type:"line",data:{labels:H.time.slice(k,k+48).map(hh),datasets:[
     {label:"min",data:lo,borderWidth:0,pointRadius:0,fill:false},
@@ -201,6 +203,17 @@ function chart(m,c){
   ch.push(new Chart($("cmp"),{type:"line",data:{labels:L,datasets:ds},options:o}));
   const M=m.hourly,j=M.time.findIndex(x=>new Date(x)>=new Date(Date.now()-36e5));
   ch.push(new Chart($("rain"),{type:"bar",data:{labels:M.time.slice(j,j+48).map(hh),datasets:[{label:"mm/h",data:M.precipitation.slice(j,j+48),backgroundColor:"#7dd3fc"}]},options:{...o,plugins:{legend:{display:false}}}}));
+}
+async function pollen(){
+  const el=$("pollen");
+  try{
+    const a=await get(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${LAT}&longitude=${LON}&hourly=grass_pollen&forecast_days=2&timezone=Europe%2FBerlin`);
+    const t=a.hourly.time,v=a.hourly.grass_pollen,k=Math.max(0,t.findIndex(x=>new Date(x)>=new Date(Date.now()-36e5)));
+    const cur=v[k],mx=Math.max(0,...v.slice(k,k+24).filter(x=>x!=null));
+    const lv=x=>x==null||x<1?["kein Pollenflug","#a7f3d0"]:x<10?["gering","#bef264"]:x<30?["mäßig","#fde047"]:x<80?["hoch","#fb923c"]:["sehr hoch","#f87171"];
+    const [txt,col]=lv(Math.max(cur||0,0));
+    el.innerHTML=`<span class="pi">🌾</span><div><b style="color:${col}">Gräserpollen: ${txt}</b><br><small>${(cur||0)>=1?`aktuell ${r(cur)} Pollen/m³ · höchster Wert in 24 h: ${r(mx)}`:mx>=1?`höchster Wert in den nächsten 24 h: ${r(mx)} Pollen/m³`:"Derzeit außerhalb der Gräser-Saison (meist Mai bis August)."}</small></div>`;
+  }catch(e){el.style.display="none"}
 }
 async function warnings(){
   try{
