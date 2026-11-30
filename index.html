@@ -7,6 +7,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2b6cb0">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.min.js"></script>
 <style>
 :root{--bg1:#4a90d9;--bg2:#9fd0f5;--card:rgba(255,255,255,.22);--tx:#fff;--mut:rgba(255,255,255,.75)}
 @media(prefers-color-scheme:dark){:root{--card:rgba(0,0,0,.28)}}
@@ -32,6 +35,10 @@ canvas{max-height:240px}
 a{color:#fff}small,.mut{color:var(--mut);font-size:.8rem}
 .btn{display:inline-block;margin-top:8px;padding:10px 16px;border-radius:12px;background:rgba(255,255,255,.28);text-decoration:none;font-weight:600}
 .cams #panomax{margin-bottom:8px;overflow:hidden;border-radius:12px}
+#map{height:340px;border-radius:14px;overflow:hidden;z-index:0}
+.rc{display:flex;align-items:center;gap:10px;margin-top:10px}.rc input{flex:1}
+.rc button{border:0;border-radius:10px;padding:8px 14px;background:rgba(255,255,255,.3);color:#fff;font-size:1rem;cursor:pointer}
+.moon{display:flex;align-items:center;gap:12px;margin-top:14px}
 .cams img{width:100%;border-radius:12px;margin-top:8px}
 </style>
 </head>
@@ -42,14 +49,18 @@ a{color:#fff}small,.mut{color:var(--mut);font-size:.8rem}
 <div id="warnings"></div>
 <section class="card"><h2>Aktuell</h2><div class="grid" id="now"></div></section>
 <section class="card"><h2>Nächste 24 Stunden</h2><div class="scroll" id="hours"></div></section>
+<section class="card"><h2>Niederschlagsradar</h2><div id="map"></div>
+<div class="rc"><button id="play" aria-label="Start/Pause">⏸</button><input type="range" id="slider" min="0" max="0" value="0" aria-label="Zeitpunkt"><b id="rtime">–</b></div>
+<small>Letzte 2 Stunden · Blau = Regen, Weiß/Violett = Schnee · <a href="https://www.rainviewer.com" target="_blank" rel="noopener">Weather data by RainViewer</a></small></section>
 <section class="card"><h2>Temperatur: Modellvergleich (48 h)</h2><canvas id="cmp"></canvas><small>Je näher die Linien beieinander liegen, desto sicherer die Prognose.</small></section>
 <section class="card"><h2>Niederschlag (48 h)</h2><canvas id="rain"></canvas></section>
 <section class="card"><h2>7 Tage</h2><div id="days"></div></section>
+<section class="card"><h2>Sonne &amp; Mond</h2><div class="grid" id="sun"></div><div class="moon" id="moon"></div></section>
 <section class="card cams"><h2>Webcams</h2>
 <div id="panomax"><script type="text/javascript" src="https://static.panomax.com/front/thumbnail/js/pmaxthumbnail.js"></script>
 <script type="text/javascript">if(window.PmaxThumbnail){PmaxThumbnail.place({"instance":4055334});}</script></div>
 <div id="cams"></div></section>
-<p class="mut" style="text-align:center">Daten: Open-Meteo (DWD ICON, ECMWF, GFS), Brightsky/DWD. Keine amtliche Warnung – maßgeblich ist <a href="https://www.dwd.de">dwd.de</a>.<br><span id="stand"></span></p>
+<p class="mut" style="text-align:center">Daten: Open-Meteo (DWD ICON, ECMWF, GFS), Brightsky/DWD, Radar von <a href="https://www.rainviewer.com" target="_blank" rel="noopener">RainViewer</a>, Karte © OpenStreetMap, Sonne/Mond berechnet mit SunCalc. Keine amtliche Warnung – maßgeblich ist <a href="https://www.dwd.de">dwd.de</a>.<br><span id="stand"></span></p>
 </main>
 <script>
 // ===== EINSTELLUNGEN – hier darfst du ändern =====
@@ -140,7 +151,37 @@ async function warnings(){
 function webcams(){
   $("cams").innerHTML=WEBCAMS.length?WEBCAMS.map(c=>`<div><b>${c.name}</b>${c.bild?`<a href="${c.link||c.bild}" target="_blank"><img src="${c.bild}?t=${Math.floor(Date.now()/3e5)}" alt="${c.name}" loading="lazy"></a>`:`<br><a class="btn" href="${c.link}" target="_blank" rel="noopener">📷 Live-Webcam öffnen</a>`}${c.quelle?`<br><small>Quelle: ${c.quelle}</small>`:""}</div>`).join(""):'<span class="mut">Noch keine Webcam eingetragen. Siehe Anleitung oben in der Datei index.html (Bereich „WEBCAMS“).</span>';
 }
-main();setInterval(main,6e5);
+const tm=d=>d?d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}):"–";
+function moonSvg(p){const f=p>.5?1-p:p,k=Math.cos(2*Math.PI*f),rx=(24*Math.abs(k)).toFixed(1);
+  return `<svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true"><circle cx="32" cy="32" r="24" fill="#334155" stroke="#94a3b8"/><path transform="${p>.5?"translate(64 0) scale(-1 1)":""}" d="M32 8A24 24 0 0 1 32 56A${rx} 24 0 0 ${k>0?0:1} 32 8z" fill="#fde68a"/></svg>`}
+function sunmoon(){
+  if(!window.SunCalc){$("sun").innerHTML="<span class='mut'>Sonnen- und Mondzeiten nicht verfügbar.</span>";return}
+  const now=new Date(),t=SunCalc.getTimes(now,LAT,LON),mt=SunCalc.getMoonTimes(now,LAT,LON),mi=SunCalc.getMoonIllumination(now),p=mi.phase;
+  const len=t.sunset-t.sunrise,L=Math.floor(len/36e5)+" h "+Math.round(len%36e5/6e4)+" min";
+  const nm=p<.03||p>.97?"Neumond":p<.22?"Zunehmende Sichel":p<.28?"Erstes Viertel":p<.47?"Zunehmender Mond":p<.53?"Vollmond":p<.72?"Abnehmender Mond":p<.78?"Letztes Viertel":"Abnehmende Sichel";
+  const it=[["🌅 Sonnenaufgang",tm(t.sunrise)],["🌇 Sonnenuntergang",tm(t.sunset)],["Tageslänge",L],["Sonnenhöchststand",tm(t.solarNoon)],["Mondaufgang",mt.alwaysUp?"geht nicht unter":tm(mt.rise)],["Monduntergang",mt.alwaysDown?"geht nicht auf":tm(mt.set)]];
+  $("sun").innerHTML=it.map(([a,b])=>`<div><b>${b}</b><span>${a}</span></div>`).join("");
+  $("moon").innerHTML=moonSvg(p)+`<div><b>${nm}</b><br><span class="mut">${Math.round(mi.fraction*100)} % beleuchtet</span></div>`;
+}
+let map,layers=[],fi=0,timer,playing=true;
+function show(i){fi=i;layers.forEach((l,j)=>l.setOpacity(j===i?.7:0));$("slider").value=i;$("rtime").textContent=layers[i]?layers[i].t:"–"}
+async function radar(){
+  if(!window.L)return;
+  try{
+    const j=await get("https://api.rainviewer.com/public/weather-maps.json");
+    if(!map){map=L.map("map",{scrollWheelZoom:false}).setView([LAT,LON],8);
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:12,attribution:"© OpenStreetMap"}).addTo(map);
+      L.circleMarker([LAT,LON],{radius:6,color:"#fff",weight:2,fillColor:"#e53e3e",fillOpacity:1}).addTo(map).bindTooltip("Grönebach");}
+    layers.forEach(l=>map.removeLayer(l));
+    layers=j.radar.past.map(f=>{const l=L.tileLayer(`${j.host}${f.path}/256/{z}/{x}/{y}/2/1_1.png`,{opacity:0,maxNativeZoom:7,maxZoom:12,zIndex:5}).addTo(map);
+      l.t=new Date(f.time*1000).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})+" Uhr";return l});
+    $("slider").max=layers.length-1;show(layers.length-1);
+    clearInterval(timer);timer=setInterval(()=>{if(playing)show((fi+1)%layers.length)},700);
+  }catch(e){$("rtime").textContent="Radar nicht erreichbar"}
+}
+$("slider").oninput=e=>{playing=false;$("play").textContent="▶";show(+e.target.value)};
+$("play").onclick=()=>{playing=!playing;$("play").textContent=playing?"⏸":"▶"};
+main();sunmoon();radar();setInterval(main,6e5);setInterval(sunmoon,6e5);setInterval(radar,3e5);
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
 </script>
 </body>
