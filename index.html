@@ -49,6 +49,8 @@ a{color:#fff}small,.mut{color:var(--mut);font-size:.8rem}
 #ttab tr.dy td{background:rgba(255,255,255,.1);font-weight:600;text-align:left}
 .pol{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.14);border-radius:14px;padding:10px 12px;margin-bottom:12px}
 .pol .pi{font-size:1.8rem}.pol b{font-size:1.1rem}
+.nc{display:flex;align-items:center;gap:12px;background:var(--card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:20px;padding:12px 16px;margin:12px 0}
+.nc svg.ic{margin:0;width:48px;height:48px;flex:none}.nc b{font-size:1.1rem}
 .moon{display:flex;align-items:center;gap:12px;margin-top:14px}
 .cams img{width:100%;border-radius:12px;margin-top:8px}
 </style>
@@ -57,6 +59,7 @@ a{color:#fff}small,.mut{color:var(--mut);font-size:.8rem}
 <main>
 <header><h1>📍 Grönebach · Winterberg · 650 m</h1>
 <div class="ico" id="ico">…</div><div class="big" id="temp">–</div><div id="desc">Lade Daten…</div><small id="feels"></small></header>
+<div id="nowcast"></div>
 <div id="warnings"></div>
 <section class="card"><h2>Aktuell</h2><div id="pollen" class="pol"></div><div class="grid" id="now"></div></section>
 <section class="card"><h2>Nächste 24 Stunden</h2><div class="scroll" id="hours"></div></section>
@@ -215,6 +218,28 @@ async function pollen(){
     el.innerHTML=`<span class="pi">🌾</span><div><b style="color:${col}">Gräserpollen: ${txt}</b><br><small>${(cur||0)>=1?`aktuell ${r(cur)} Pollen/m³ · höchster Wert in 24 h: ${r(mx)}`:mx>=1?`höchster Wert in den nächsten 24 h: ${r(mx)} Pollen/m³`:"Derzeit außerhalb der Gräser-Saison (meist Mai bis August)."}</small></div>`;
   }catch(e){el.style.display="none"}
 }
+async function nowcast(){
+  const el=$("nowcast");
+  try{
+    const a=await get(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&elevation=${HOEHE}&timezone=Europe%2FBerlin&minutely_15=precipitation,snowfall&forecast_minutely_15=16`);
+    const T=a.minutely_15.time.map(x=>new Date(x).getTime()),P=a.minutely_15.precipitation,S=a.minutely_15.snowfall||[],now=Date.now(),Q=15*6e4;
+    const k0=T.findIndex(t=>t>now);if(k0<0||P[k0]==null)throw 0;
+    const wet=i=>(P[i]||0)>=0.1,kind=i=>(S[i]||0)>0?"Schnee":"Regen",
+      mn=ms=>Math.max(0,Math.round(ms/6e4/5)*5),fm=m=>m<60?m+" Minuten":Math.floor(m/60)+" Std."+(m%60?" "+m%60+" Min.":""),
+      st=i=>{const ph=P[i]*4;return ph<1?"Leichter":ph<4?"Mäßiger":"Starker"};
+    let txt,ico;
+    if(wet(k0)){
+      const e=T.findIndex((t,i)=>i>k0&&!wet(i)),k=kind(k0);ico=ic(k==="Schnee"?71:61);
+      if(e<0)txt=`${st(k0)} ${k} – hält die nächsten 4 Stunden an`;
+      else{const m=mn(T[e]-Q-now);txt=m<=5?`${st(k0)} ${k} – endet gleich`:`${st(k0)} ${k} – endet in ca. ${fm(m)}`}
+    }else{
+      const i=T.findIndex((t,j)=>j>k0&&wet(j));
+      if(i<0){ico=ic(2);txt="Trocken – in den nächsten 4 Stunden kein Niederschlag"}
+      else{const m=mn(Math.max(now,T[i]-Q)-now),k=kind(i);ico=ic(k==="Schnee"?71:61);txt=m<=5?`${st(i)} ${k} setzt gleich ein`:`${st(i)} ${k} beginnt in ca. ${fm(m)}`}
+    }
+    el.innerHTML=`<div class="nc">${ico}<div><b>${txt}</b><br><small>15-Minuten-Prognose · Stand ${hm(now)} Uhr</small></div></div>`;
+  }catch(e){el.innerHTML=""}
+}
 async function warnings(){
   try{
     const a=await get(`https://api.brightsky.dev/alerts?lat=${LAT}&lon=${LON}`);
@@ -265,7 +290,7 @@ async function radar(){
 }
 $("slider").oninput=e=>{playing=false;$("play").textContent="▶";show(+e.target.value)};
 $("play").onclick=()=>{playing=!playing;$("play").textContent=playing?"⏸":"▶"};
-main();sunmoon();radar();setInterval(main,6e5);setInterval(sunmoon,6e5);setInterval(radar,3e5);
+main();nowcast();sunmoon();radar();setInterval(main,6e5);setInterval(sunmoon,6e5);setInterval(radar,3e5);setInterval(nowcast,3e5);
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
 </script>
 </body>
