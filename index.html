@@ -30,6 +30,8 @@ h1{font-size:1.1rem;font-weight:500;margin:0;opacity:.9}
 .warn{background:#d69e2e;color:#000;border-radius:14px;padding:12px;margin:8px 0}.warn.red{background:#e53e3e;color:#fff}
 canvas{max-height:240px}
 a{color:#fff}small,.mut{color:var(--mut);font-size:.8rem}
+.btn{display:inline-block;margin-top:8px;padding:10px 16px;border-radius:12px;background:rgba(255,255,255,.28);text-decoration:none;font-weight:600}
+.cams #panomax{margin-bottom:8px;overflow:hidden;border-radius:12px}
 .cams img{width:100%;border-radius:12px;margin-top:8px}
 </style>
 </head>
@@ -43,7 +45,10 @@ a{color:#fff}small,.mut{color:var(--mut);font-size:.8rem}
 <section class="card"><h2>Temperatur: Modellvergleich (48 h)</h2><canvas id="cmp"></canvas><small>Je näher die Linien beieinander liegen, desto sicherer die Prognose.</small></section>
 <section class="card"><h2>Niederschlag (48 h)</h2><canvas id="rain"></canvas></section>
 <section class="card"><h2>7 Tage</h2><div id="days"></div></section>
-<section class="card cams"><h2>Webcams</h2><div id="cams"></div></section>
+<section class="card cams"><h2>Webcams</h2>
+<div id="panomax"><script type="text/javascript" src="https://static.panomax.com/front/thumbnail/js/pmaxthumbnail.js"></script>
+<script type="text/javascript">if(window.PmaxThumbnail){PmaxThumbnail.place({"instance":4055334});}</script></div>
+<div id="cams"></div></section>
 <p class="mut" style="text-align:center">Daten: Open-Meteo (DWD ICON, ECMWF, GFS), Brightsky/DWD. Keine amtliche Warnung – maßgeblich ist <a href="https://www.dwd.de">dwd.de</a>.<br><span id="stand"></span></p>
 </main>
 <script>
@@ -51,7 +56,9 @@ a{color:#fff}small,.mut{color:var(--mut);font-size:.8rem}
 const LAT = 51.17, LON = 8.50, HOEHE = 650;
 // Webcams: Beispiel (ohne // davor einfügen): {name:"Kahler Asten", bild:"https://…/bild.jpg", link:"https://…"}
 // "bild" nur eintragen, wenn der Betreiber die Einbindung erlaubt; sonst nur "link" (öffnet die Seite).
-const WEBCAMS = [];
+const WEBCAMS = [
+  {name:"Sprungschanze: Panorama in voller Größe", link:"https://winterberg.panomax.com/sprungschanze", quelle:"Panomax / Winterberg"}
+];
 // ==================================================
 const WMO={0:["☀️","Klar"],1:["🌤️","Überwiegend klar"],2:["⛅","Wolkig"],3:["☁️","Bedeckt"],45:["🌫️","Nebel"],48:["🌫️","Reifnebel"],51:["🌦️","Leichter Nieselregen"],53:["🌦️","Nieselregen"],55:["🌧️","Starker Nieselregen"],56:["🌧️","Gefrierender Niesel"],57:["🌧️","Gefrierender Niesel"],61:["🌧️","Leichter Regen"],63:["🌧️","Regen"],65:["🌧️","Starker Regen"],66:["🌧️","Gefrierender Regen"],67:["🌧️","Gefrierender Regen"],71:["🌨️","Leichter Schneefall"],73:["🌨️","Schneefall"],75:["❄️","Starker Schneefall"],77:["🌨️","Schneegriesel"],80:["🌦️","Schauer"],81:["🌧️","Schauer"],82:["⛈️","Starke Schauer"],85:["🌨️","Schneeschauer"],86:["❄️","Starke Schneeschauer"],95:["⛈️","Gewitter"],96:["⛈️","Gewitter mit Hagel"],99:["⛈️","Gewitter mit Hagel"]};
 const w=c=>WMO[c]||["❔","–"];
@@ -131,7 +138,7 @@ async function warnings(){
   }catch(e){}
 }
 function webcams(){
-  $("cams").innerHTML=WEBCAMS.length?WEBCAMS.map(c=>`<div><b>${c.name}</b>${c.bild?`<a href="${c.link||c.bild}" target="_blank"><img src="${c.bild}?t=${Math.floor(Date.now()/3e5)}" alt="${c.name}" loading="lazy"></a>`:`<br><a href="${c.link}" target="_blank">Webcam öffnen</a>`}</div>`).join(""):'<span class="mut">Noch keine Webcam eingetragen. Siehe Anleitung oben in der Datei index.html (Bereich „WEBCAMS“).</span>';
+  $("cams").innerHTML=WEBCAMS.length?WEBCAMS.map(c=>`<div><b>${c.name}</b>${c.bild?`<a href="${c.link||c.bild}" target="_blank"><img src="${c.bild}?t=${Math.floor(Date.now()/3e5)}" alt="${c.name}" loading="lazy"></a>`:`<br><a class="btn" href="${c.link}" target="_blank" rel="noopener">📷 Live-Webcam öffnen</a>`}${c.quelle?`<br><small>Quelle: ${c.quelle}</small>`:""}</div>`).join(""):'<span class="mut">Noch keine Webcam eingetragen. Siehe Anleitung oben in der Datei index.html (Bereich „WEBCAMS“).</span>';
 }
 main();setInterval(main,6e5);
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
