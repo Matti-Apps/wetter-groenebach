@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wetter Grönebach</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2b6cb0">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg1:#4a90d9;--bg2:#9fd0f5;--card:rgba(255,255,255,.22);--tx:#fff;--mut:rgba(255,255,255,.75)}
+@media(prefers-color-scheme:dark){:root{--card:rgba(0,0,0,.28)}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--tx);background:linear-gradient(160deg,var(--bg1),var(--bg2)) fixed;min-height:100vh;padding:env(safe-area-inset-top) 12px 40px}
+main{max-width:760px;margin:0 auto}
+header{text-align:center;padding:28px 0 12px}
+h1{font-size:1.1rem;font-weight:500;margin:0;opacity:.9}
+.big{font-size:5rem;font-weight:200;line-height:1}
+.ico{font-size:3rem}
+.card{background:var(--card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:20px;padding:16px;margin:12px 0}
+.card h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:0 0 10px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.grid b{display:block;font-size:1.25rem;font-weight:500}.grid span{font-size:.8rem;color:var(--mut)}
+.scroll{display:flex;gap:14px;overflow-x:auto;padding-bottom:6px}
+.h{min-width:58px;text-align:center;font-size:.9rem}.h i{font-style:normal;display:block;font-size:1.5rem}
+.d{display:grid;grid-template-columns:70px 36px 1fr 90px;align-items:center;gap:6px;padding:8px 0;border-top:1px solid rgba(255,255,255,.18)}
+.d:first-of-type{border-top:0}
+.warn{background:#d69e2e;color:#000;border-radius:14px;padding:12px;margin:8px 0}.warn.red{background:#e53e3e;color:#fff}
+canvas{max-height:240px}
+a{color:#fff}small,.mut{color:var(--mut);font-size:.8rem}
+.cams img{width:100%;border-radius:12px;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+<header><h1>📍 Grönebach · Winterberg · 650 m</h1>
+<div class="ico" id="ico">…</div><div class="big" id="temp">–</div><div id="desc">Lade Daten…</div><small id="feels"></small></header>
+<div id="warnings"></div>
+<section class="card"><h2>Aktuell</h2><div class="grid" id="now"></div></section>
+<section class="card"><h2>Nächste 24 Stunden</h2><div class="scroll" id="hours"></div></section>
+<section class="card"><h2>Temperatur: Modellvergleich (48 h)</h2><canvas id="cmp"></canvas><small>Je näher die Linien beieinander liegen, desto sicherer die Prognose.</small></section>
+<section class="card"><h2>Niederschlag (48 h)</h2><canvas id="rain"></canvas></section>
+<section class="card"><h2>7 Tage</h2><div id="days"></div></section>
+<section class="card cams"><h2>Webcams</h2><div id="cams"></div></section>
+<p class="mut" style="text-align:center">Daten: Open-Meteo (DWD ICON, ECMWF, GFS), Brightsky/DWD. Keine amtliche Warnung – maßgeblich ist <a href="https://www.dwd.de">dwd.de</a>.<br><span id="stand"></span></p>
+</main>
+<script>
+// ===== EINSTELLUNGEN – hier darfst du ändern =====
+const LAT = 51.17, LON = 8.50, HOEHE = 650;
+// Webcams: Beispiel (ohne // davor einfügen): {name:"Kahler Asten", bild:"https://…/bild.jpg", link:"https://…"}
+// "bild" nur eintragen, wenn der Betreiber die Einbindung erlaubt; sonst nur "link" (öffnet die Seite).
+const WEBCAMS = [];
+// ==================================================
+const WMO={0:["☀️","Klar"],1:["🌤️","Überwiegend klar"],2:["⛅","Wolkig"],3:["☁️","Bedeckt"],45:["🌫️","Nebel"],48:["🌫️","Reifnebel"],51:["🌦️","Leichter Nieselregen"],53:["🌦️","Nieselregen"],55:["🌧️","Starker Nieselregen"],56:["🌧️","Gefrierender Niesel"],57:["🌧️","Gefrierender Niesel"],61:["🌧️","Leichter Regen"],63:["🌧️","Regen"],65:["🌧️","Starker Regen"],66:["🌧️","Gefrierender Regen"],67:["🌧️","Gefrierender Regen"],71:["🌨️","Leichter Schneefall"],73:["🌨️","Schneefall"],75:["❄️","Starker Schneefall"],77:["🌨️","Schneegriesel"],80:["🌦️","Schauer"],81:["🌧️","Schauer"],82:["⛈️","Starke Schauer"],85:["🌨️","Schneeschauer"],86:["❄️","Starke Schneeschauer"],95:["⛈️","Gewitter"],96:["⛈️","Gewitter mit Hagel"],99:["⛈️","Gewitter mit Hagel"]};
+const w=c=>WMO[c]||["❔","–"];
+const $=id=>document.getElementById(id);
+const dir=d=>["N","NO","O","SO","S","SW","W","NW"][Math.round(d/45)%8];
+const r=(x,n=0)=>x==null?"–":Number(x).toFixed(n);
+const hh=t=>t.slice(11,16);
+const day=t=>new Date(t).toLocaleDateString("de-DE",{weekday:"short",day:"numeric",month:"numeric"});
+const sky={0:["#2b7fd6","#8ccdf5"],1:["#3f87d0","#9fd0f5"],2:["#5b7fa3","#a7bfd6"],3:["#667a8c","#a3afba"],45:["#7b8794","#b5bdc5"],61:["#4a5d73","#7f93a8"],71:["#8aa1b8","#d8e4ef"],95:["#2d3748","#5a6578"]};
+function theme(code,isDay){
+  const k=[95,71,61,45,3,2,1,0].find(x=>code>=x&&(x!==71||code<80||code>=85)&&(x!==61||code<71||code>=80&&code<95))??0;
+  let [a,b]=sky[k]||sky[0];
+  if(!isDay){a="#0f1b33";b="#2b3a5c"}
+  document.documentElement.style.setProperty("--bg1",a);document.documentElement.style.setProperty("--bg2",b);
+}
+async function get(url){const res=await fetch(url);if(!res.ok)throw new Error(res.status);return res.json()}
+async function main(){
+  const base=`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&elevation=${HOEHE}&timezone=Europe%2FBerlin&wind_speed_unit=kmh`;
+  try{
+    const [m,c]=await Promise.all([
+      get(base+"&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,cloud_cover,precipitation,is_day&hourly=temperature_2m,precipitation,precipitation_probability,weather_code,snow_depth,freezing_level_height&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,sunshine_duration,wind_gusts_10m_max,uv_index_max,sunrise,sunset&forecast_days=7"),
+      get(base+"&hourly=temperature_2m&models=icon_d2,ecmwf_ifs025,gfs_seamless&forecast_days=3")
+    ]);
+    render(m);chart(m,c);
+    localStorage.setItem("wx",JSON.stringify({m,c,t:Date.now()}));
+    $("stand").textContent="Stand: "+new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})+" Uhr";
+  }catch(e){
+    const s=localStorage.getItem("wx");
+    if(s){const o=JSON.parse(s);render(o.m);chart(o.m,o.c);$("stand").textContent="⚠️ Offline – letzter Stand: "+new Date(o.t).toLocaleString("de-DE")}
+    else $("desc").textContent="Daten konnten nicht geladen werden. Bitte später erneut versuchen.";
+  }
+  warnings();webcams();
+}
+function render(m){
+  const n=m.current,[i,t]=w(n.weather_code);
+  theme(n.weather_code,n.is_day);
+  $("ico").textContent=i;$("temp").textContent=r(n.temperature_2m)+"°";$("desc").textContent=t;$("feels").textContent="Gefühlt "+r(n.apparent_temperature)+"°";
+  const H=m.hourly,k=H.time.findIndex(x=>new Date(x)>=new Date(Date.now()-36e5)),
+        snow=H.snow_depth[k],fl=H.freezing_level_height[k];
+  const items=[["Wind",r(n.wind_speed_10m)+" km/h "+dir(n.wind_direction_10m)],["Böen",r(n.wind_gusts_10m)+" km/h"],["Luftfeuchte",r(n.relative_humidity_2m)+" %"],["Luftdruck",r(n.pressure_msl)+" hPa"],["Bewölkung",r(n.cloud_cover)+" %"],["Niederschlag",r(n.precipitation,1)+" mm"],["Schneehöhe",snow==null?"–":r(snow*100)+" cm"],["Nullgradgrenze",r(fl)+" m"],["UV heute",r(m.daily.uv_index_max[0],1)]];
+  $("now").innerHTML=items.map(([a,b])=>`<div><b>${b}</b><span>${a}</span></div>`).join("");
+  $("hours").innerHTML=H.time.slice(k,k+24).map((x,j)=>`<div class="h">${hh(x)}<i>${w(H.weather_code[k+j])[0]}</i><b>${r(H.temperature_2m[k+j])}°</b><br><small>${r(H.precipitation_probability[k+j])}%</small></div>`).join("");
+  const D=m.daily;
+  $("days").innerHTML=D.time.map((x,j)=>`<div class="d"><span>${day(x)}</span><span>${w(D.weather_code[j])[0]}</span><span>${r(D.temperature_2m_min[j])}° / <b>${r(D.temperature_2m_max[j])}°</b><br><small>☀ ${r(D.sunshine_duration[j]/3600,1)} h · Böen ${r(D.wind_gusts_10m_max[j])} km/h</small></span><span style="text-align:right">💧 ${r(D.precipitation_sum[j],1)} mm</span></div>`).join("");
+}
+let ch=[];
+function chart(m,c){
+  ch.forEach(x=>x.destroy());ch=[];
+  const H=c.hourly,k=H.time.findIndex(x=>new Date(x)>=new Date(Date.now()-36e5)),L=H.time.slice(k,k+48).map(hh);
+  const col={icon_d2:"#ffd166",ecmwf_ifs025:"#06d6a0",gfs_seamless:"#ef476f"},nm={icon_d2:"DWD ICON-D2",ecmwf_ifs025:"ECMWF",gfs_seamless:"GFS"};
+  const ds=Object.keys(nm).filter(x=>H["temperature_2m_"+x]).map(x=>({label:nm[x],data:H["temperature_2m_"+x].slice(k,k+48),borderColor:col[x],pointRadius:0,tension:.3,borderWidth:2}));
+  const o={plugins:{legend:{labels:{color:"#fff"}}},scales:{x:{ticks:{color:"#fff",maxTicksLimit:8},grid:{display:false}},y:{ticks:{color:"#fff"},grid:{color:"rgba(255,255,255,.15)"}}}};
+  ch.push(new Chart($("cmp"),{type:"line",data:{labels:L,datasets:ds},options:o}));
+  const M=m.hourly,j=M.time.findIndex(x=>new Date(x)>=new Date(Date.now()-36e5));
+  ch.push(new Chart($("rain"),{type:"bar",data:{labels:M.time.slice(j,j+48).map(hh),datasets:[{label:"mm/h",data:M.precipitation.slice(j,j+48),backgroundColor:"#7dd3fc"}]},options:{...o,plugins:{legend:{display:false}}}}));
+}
+async function warnings(){
+  try{
+    const a=await get(`https://api.brightsky.dev/alerts?lat=${LAT}&lon=${LON}`);
+    $("warnings").innerHTML=(a.alerts||[]).map(x=>`<div class="warn ${["severe","extreme"].includes(x.severity)?"red":""}"><b>⚠️ ${x.headline_de||x.event_de}</b><br><small style="color:inherit">${x.description_de||""}</small></div>`).join("");
+  }catch(e){}
+}
+function webcams(){
+  $("cams").innerHTML=WEBCAMS.length?WEBCAMS.map(c=>`<div><b>${c.name}</b>${c.bild?`<a href="${c.link||c.bild}" target="_blank"><img src="${c.bild}?t=${Math.floor(Date.now()/3e5)}" alt="${c.name}" loading="lazy"></a>`:`<br><a href="${c.link}" target="_blank">Webcam öffnen</a>`}</div>`).join(""):'<span class="mut">Noch keine Webcam eingetragen. Siehe Anleitung oben in der Datei index.html (Bereich „WEBCAMS“).</span>';
+}
+main();setInterval(main,6e5);
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
