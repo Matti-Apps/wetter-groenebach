@@ -115,6 +115,7 @@ const drops='<g stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"><path
 const flakes='<g fill="#bae6fd" stroke="#7dd3fc" stroke-width="1"><circle cx="24" cy="51" r="3"/><circle cx="33" cy="55" r="3"/><circle cx="42" cy="51" r="3"/></g>';
 function ic(c,d=1){
   const sky=d?SUN:MOON, part=`<g transform="translate(-3 -4) scale(.7)">${sky}</g>`+cl("translate(9 8) scale(.85)");
+  if(c===1001||c===1002)return svg(part+(c===1001?drops:flakes));
   if(c===0)return svg(sky);
   if(c<=2)return svg(part);
   if(c===3)return svg(cl("translate(0 4)"));
@@ -123,6 +124,13 @@ function ic(c,d=1){
   if((c>=71&&c<=77)||c===85||c===86)return svg(cl("translate(0 -6)")+flakes);
   return svg(cl("translate(0 -6)")+drops);
 }
+const dayCode=(D,j)=>{
+  const c=D.weather_code[j],ds=(new Date(D.sunset[j])-new Date(D.sunrise[j]))/1e3,sd=D.sunshine_duration[j],ra=ds>0&&sd!=null?sd/ds:null,pr=D.precipitation_sum[j]||0;
+  if(c>=95)return c;
+  if(c>=51&&pr>=1){const snow=(c>=71&&c<=77)||c===85||c===86;return ra!=null&&ra>=.35?(snow?1002:1001):c}
+  if(ra==null)return c<=3?c:3;
+  if((c===45||c===48)&&ra<.3)return c;
+  return ra>=.7?0:ra>=.45?1:ra>=.2?2:3};
 const $=id=>document.getElementById(id);
 const nowIdx=a=>a.findIndex(x=>new Date(x)>=new Date(Date.now()-36e5));
 const dir=d=>["N","NO","O","SO","S","SW","W","NW"][Math.round(d/45)%8];
@@ -170,7 +178,7 @@ function render(m){
   const items=[["Wind",r(n.wind_speed_10m)+" km/h "+dir(n.wind_direction_10m)],["Böen",r(n.wind_gusts_10m)+" km/h"],["Taupunkt",r(n.dew_point_2m)+" °C"],["Sicht",vis==null?"–":r(vis/1000,1).replace(".",",")+" km"],["Luftfeuchte",r(n.relative_humidity_2m)+" %"],["Luftdruck"+(tw?" · "+tw:""),r(n.pressure_msl)+" hPa"+ta],["Bewölkung",r(n.cloud_cover)+" %"],["Niederschlag",r(n.precipitation,1)+" mm"],["Schneehöhe",snow==null?"–":r(snow*100)+" cm"],["Nullgradgrenze",r(fl)+" m"],["UV heute",r(m.daily.uv_index_max[0],1)]];
   $("now").innerHTML=items.map(([a,b])=>`<div><b>${b}</b><span>${a}</span></div>`).join("");
   $("hours").innerHTML=H.time.slice(k,k+24).map((x,j)=>`<div class="h">${j===0?"Jetzt":hh(x)}<i>${ic(H.weather_code[k+j],dayAt(x))}</i><b>${r(H.temperature_2m[k+j])}°</b><br><small>${r(H.precipitation_probability[k+j])}%</small></div>`).join("");
-  $("days").innerHTML=D.time.map((x,j)=>`<div class="d"><span>${day(x)}</span><span>${ic(D.weather_code[j])}</span><span>${r(D.temperature_2m_min[j])}° / <b>${r(D.temperature_2m_max[j])}°</b><br><small>☀ ${r(D.sunshine_duration[j]/3600,1)} h · Böen ${r(D.wind_gusts_10m_max[j])} km/h</small></span><span style="text-align:right">💧 ${r(D.precipitation_sum[j],1)} mm</span></div>`).join("");
+  $("days").innerHTML=D.time.map((x,j)=>`<div class="d"><span>${day(x)}</span><span>${ic(dayCode(D,j))}</span><span>${r(D.temperature_2m_min[j])}° / <b>${r(D.temperature_2m_max[j])}°</b><br><small>☀ ${r(D.sunshine_duration[j]/3600,1)} h · Böen ${r(D.wind_gusts_10m_max[j])} km/h</small></span><span style="text-align:right">💧 ${r(D.precipitation_sum[j],1)} mm</span></div>`).join("");
 }
 function rose(m){
   const H=m.hourly,k=nowIdx(H.time),C=110;
