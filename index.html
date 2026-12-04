@@ -32,8 +32,6 @@ h1{font-size:1.1rem;font-weight:500;margin:0;opacity:.9}
 #days .d>span:nth-child(n+4){text-align:right}
 #days .d .ic{width:32px;height:32px;margin:0}
 #days .dh{font-size:.68rem;color:var(--mut);line-height:1.15;border-top:0;padding:0 0 6px;text-transform:uppercase;letter-spacing:.03em}
-.tb{height:4px;border-radius:2px;background:rgba(255,255,255,.22);position:relative;margin-top:5px}
-.tb i{position:absolute;top:0;bottom:0;border-radius:2px;background:linear-gradient(90deg,#7dd3fc,#fbbf24)}
 .warn{background:#d69e2e;color:#000;border-radius:14px;padding:12px;margin:8px 0}.warn.mod{background:#ed8936}.warn.red{background:#e53e3e;color:#fff}.warn.ext{background:#9b2c2c;color:#fff}
 canvas{max-height:240px}
 a{color:#fff}small,.mut{color:var(--mut);font-size:.8rem}
@@ -185,9 +183,8 @@ function render(m){
   $("now").innerHTML=items.map(([a,b])=>`<div><b>${b}</b><span>${a}</span></div>`).join("");
   $("hours").innerHTML=H.time.slice(k,k+24).map((x,j)=>`<div class="h">${j===0?"Jetzt":hh(x)}<i>${ic(H.weather_code[k+j],dayAt(x))}</i><b>${r(H.temperature_2m[k+j])}°</b><br><small>${r(H.precipitation_probability[k+j])}%</small></div>`).join("");
   const avgW=dt=>{let t=0,n=0;H.time.forEach((x,i)=>{const v=H.wind_speed_10m[i];if(x.startsWith(dt)&&v!=null){t+=v;n++}});return n?t/n:null};
-  const gmin=Math.min(...D.temperature_2m_min),gmax=Math.max(...D.temperature_2m_max),rg=Math.max(gmax-gmin,1);
   $("days").innerHTML='<div class="d dh"><span>Tag</span><span></span><span>Temperatur</span><span>Sonne<br>Std.</span><span>Wind<br>km/h</span><span>Regen<br>mm</span></div>'+D.time.map((x,j)=>{const mn=D.temperature_2m_min[j],mx=D.temperature_2m_max[j];
-    return `<div class="d"><span>${dayLbl(x)}</span><span>${ic(dayCode(D,j))}</span><span>${r(mn)}° / <b>${r(mx)}°</b><div class="tb"><i style="left:${((mn-gmin)/rg*100).toFixed(1)}%;width:${Math.max(8,(mx-mn)/rg*100).toFixed(1)}%"></i></div></span><span>${r(D.sunshine_duration[j]/3600,1)}</span><span>${r(avgW(x))}</span><span>${r(D.precipitation_sum[j],1)}</span></div>`}).join("");
+    return `<div class="d"><span>${dayLbl(x)}</span><span>${ic(dayCode(D,j))}</span><span>${r(mn)}° / <b>${r(mx)}°</b></span><span>${r(D.sunshine_duration[j]/3600,1)}</span><span>${r(avgW(x))}</span><span>${r(D.precipitation_sum[j],1)}</span></div>`}).join("");
 }
 function rose(m){
   const H=m.hourly,k=nowIdx(H.time),C=110;
