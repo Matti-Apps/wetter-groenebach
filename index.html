@@ -221,14 +221,19 @@ async function pollen(){
 async function nowcast(){
   const el=$("nowcast");
   try{
-    const a=await get(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&elevation=${HOEHE}&timezone=Europe%2FBerlin&minutely_15=precipitation,snowfall&forecast_minutely_15=16`);
+    const a=await get(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&elevation=${HOEHE}&timezone=Europe%2FBerlin&minutely_15=precipitation,snowfall&forecast_minutely_15=16&current=precipitation,weather_code`);
     const T=a.minutely_15.time.map(x=>new Date(x).getTime()),P=a.minutely_15.precipitation,S=a.minutely_15.snowfall||[],now=Date.now(),Q=15*6e4;
     const k0=T.findIndex(t=>t>now);if(k0<0||P[k0]==null)throw 0;
     const wet=i=>(P[i]||0)>=0.1,kind=i=>(S[i]||0)>0?"Schnee":"Regen",
       mn=ms=>Math.max(0,Math.round(ms/6e4/5)*5),fm=m=>m<60?m+" Minuten":Math.floor(m/60)+" Std."+(m%60?" "+m%60+" Min.":""),
       st=i=>{const ph=P[i]*4;return ph<1?"Leichter":ph<4?"Mäßiger":"Starker"};
+    const PC=[51,53,55,56,57,61,63,65,66,67,71,73,75,77,80,81,82,85,86,95,96,99],cc=a.current?.weather_code,
+      cw=PC.includes(cc)||(a.current?.precipitation||0)>0,
+      ck=[71,73,75,77,85,86].includes(cc)?"Schnee":[51,53,55,56,57].includes(cc)?"Nieselregen":"Regen";
     let txt,ico;
-    if(wet(k0)){
+    if(!wet(k0)&&cw){
+      ico=ic(PC.includes(cc)?cc:61);txt=`Leichter ${ck} – sehr schwach, kaum messbar`;
+    }else if(wet(k0)){
       const e=T.findIndex((t,i)=>i>k0&&!wet(i)),k=kind(k0);ico=ic(k==="Schnee"?71:61);
       if(e<0)txt=`${st(k0)} ${k} – hält die nächsten 4 Stunden an`;
       else{const m=mn(T[e]-Q-now);txt=m<=5?`${st(k0)} ${k} – endet gleich`:`${st(k0)} ${k} – endet in ca. ${fm(m)}`}
