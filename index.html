@@ -108,6 +108,12 @@ const VERSION = "2026-12-06";
 // "bild" nur eintragen, wenn der Betreiber die Einbindung erlaubt; sonst nur "link" (öffnet die Seite).
 const WEBCAMS = [
   {name:"Sprungschanze: Panorama in voller Größe", link:"https://winterberg.panomax.com/sprungschanze", quelle:"Panomax / Winterberg"},
+  // Nutzungsbedingungen sauerland.camera: Bild muss auf die Webcam-Seite verlinken, 16:9 bleiben (nicht strecken/beschneiden)
+  // und die Quelle www.sauerland.camera als klickbarer Link nennen. Erlaubte Breiten: 150/180/240/320/400/640/720.
+  {name:"Kahler Asten (841 m, Blick nach Südwesten)", bild:"https://www.sauerland.camera/webcam/kahler-asten-sw/current/720.jpg", link:"https://www.sauerland.camera/?site=webcam&cam=kahler-asten-sw", quelle:"www.sauerland.camera", quelleUrl:"https://www.sauerland.camera/"},
+  {name:"Winterberg Bobhaus (776 m, Blick nach Osten)", bild:"https://www.sauerland.camera/webcam/winterberg-bobhaus/current/720.jpg", link:"https://www.sauerland.camera/?site=webcam&cam=winterberg-bobhaus", quelle:"www.sauerland.camera", quelleUrl:"https://www.sauerland.camera/"},
+  // foto-webcam.eu: Einbettung per iframe ist vom Betreiber vorgesehen (fw = Kamera-Kennung aus der Adresse /webcam/<kennung>/)
+  {name:"Ettelsberg (875 m)", fw:"ettelsberg", link:"https://www.foto-webcam.eu/webcam/ettelsberg/", quelle:"Foto-Webcam.eu", quelleUrl:"https://www.foto-webcam.eu/"},
   // YouTube-Livestream: nur die Video-ID (der Teil nach /live/ bzw. v=) eintragen
   {name:"Olsberg: Livebild (Bigger Hof / Platzhirsch)", yt:"_jAlzVCAoe8", link:"https://www.youtube.com/live/_jAlzVCAoe8", quelle:"YouTube · Hotel-Restaurant Bigger Hof, Olsberg"}
 ];
@@ -309,8 +315,14 @@ async function warnings(){
     const al=a.alerts||[];$("warnings").innerHTML=!al.length?`<div class="wok">✓ Keine amtlichen Warnungen · Stand ${hm(Date.now())}</div>`:al.map(x=>`<div class="warn ${{moderate:"mod",severe:"red",extreme:"ext"}[x.severity]||""}"><b>⚠️ ${esc(x.headline_de||x.event_de)}</b>${x.onset||x.expires?`<br><small style="color:inherit">${esc(f(x.onset))}${x.expires?" bis "+esc(f(x.expires)):""}</small>`:""}<br><small style="color:inherit">${esc(x.description_de)}</small></div>`).join("");
   }catch(e){$("warnings").innerHTML='<div class="wok">Warnungen derzeit nicht abrufbar</div>'}
 }
+// foto-webcam.eu: Höhe des iframes = Breite*9/16 + 95 (unter 450 px Bildhöhe + 145), wie vom Betreiber vorgegeben
+function fwResize(){document.querySelectorAll("iframe.fw-player").forEach(f=>{const h=f.offsetWidth*9/16;f.style.height=Math.round(h+(h<450?145:95))+"px"})}
+window.addEventListener("resize",fwResize);
 function webcams(){
-  $("cams").innerHTML=WEBCAMS.length?WEBCAMS.map(c=>`<div style="margin-top:14px"><b>${c.name}</b>${c.yt?`<div style="position:relative;aspect-ratio:16/9;margin-top:8px;border-radius:12px;overflow:hidden;background:#000"><iframe src="https://www.youtube-nocookie.com/embed/${c.yt}?playsinline=1&rel=0" title="${c.name}" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe></div><a class="btn" href="${c.link}" target="_blank" rel="noopener">▶ Auf YouTube öffnen</a>`:c.bild?`<a href="${c.link||c.bild}" target="_blank"><img src="${c.bild}?t=${Math.floor(Date.now()/3e5)}" alt="${c.name}" loading="lazy"></a>`:`<br><a class="btn" href="${c.link}" target="_blank" rel="noopener">📷 Live-Webcam öffnen</a>`}${c.quelle?`<br><small>Quelle: ${c.quelle}</small>`:""}</div>`).join(""):'<span class="mut">Noch keine Webcam eingetragen. Siehe Anleitung oben in der Datei index.html (Bereich „WEBCAMS“).</span>';
+  const box=$("cams");
+  if(box.dataset.ready){box.querySelectorAll("img[data-b]").forEach(i=>{i.src=i.dataset.b+"?t="+Math.floor(Date.now()/3e5)});return}
+  box.innerHTML=WEBCAMS.length?WEBCAMS.map(c=>`<div style="margin-top:14px"><b>${c.name}</b>${c.fw?`<iframe class="fw-player" src="https://www.foto-webcam.eu/webcam/${c.fw}/?frame=1" title="Webcam ${c.name}" loading="lazy" scrolling="no" allowfullscreen style="display:block;width:100%;height:300px;margin-top:8px;border:0;border-radius:12px"></iframe>`:c.yt?`<div style="position:relative;aspect-ratio:16/9;margin-top:8px;border-radius:12px;overflow:hidden;background:#000"><iframe src="https://www.youtube-nocookie.com/embed/${c.yt}?playsinline=1&rel=0" title="${c.name}" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe></div><a class="btn" href="${c.link}" target="_blank" rel="noopener">▶ Auf YouTube öffnen</a>`:c.bild?`<a href="${c.link||c.bild}" target="_blank" rel="noopener"><img data-b="${c.bild}" src="${c.bild}?t=${Math.floor(Date.now()/3e5)}" alt="Webcam ${c.name}" loading="lazy" width="16" height="9" style="width:100%;height:auto;aspect-ratio:16/9"></a>`:`<br><a class="btn" href="${c.link}" target="_blank" rel="noopener">📷 Live-Webcam öffnen</a>`}${c.quelle?`<br><small>Quelle: ${c.quelleUrl?`<a href="${c.quelleUrl}" target="_blank" rel="noopener">${c.quelle}</a>`:c.quelle}</small>`:""}</div>`).join(""):'<span class="mut">Noch keine Webcam eingetragen. Siehe Anleitung oben in der Datei index.html (Bereich „WEBCAMS“).</span>';
+  if(WEBCAMS.length){box.dataset.ready="1";fwResize()}
 }
 const tm=d=>d?d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}):"–";
 function moonSvg(p){const f=p>.5?1-p:p,k=Math.cos(2*Math.PI*f),rx=(24*Math.abs(k)).toFixed(1);
