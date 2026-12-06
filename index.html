@@ -14,7 +14,11 @@
 :root{--bg1:#2f72b8;--bg2:#5aa0dc;--card:rgba(10,25,55,.32);--tx:#fff;--mut:rgba(255,255,255,.86)}
 @media(prefers-color-scheme:dark){:root{--card:rgba(0,0,0,.28)}}
 *{box-sizing:border-box}
-body{text-shadow:0 1px 2px rgba(0,0,0,.28);margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--tx);background:linear-gradient(160deg,var(--bg1),var(--bg2)) fixed;min-height:100vh;padding:env(safe-area-inset-top) 12px 40px}
+html{background-color:var(--bg2)}
+body{text-shadow:0 1px 2px rgba(0,0,0,.28);margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--tx);min-height:100vh;padding:env(safe-area-inset-top) 12px calc(40px + env(safe-area-inset-bottom))}
+/* Hintergrund als festes Element: "background-attachment:fixed" wird auf Handys beim Ein-/Ausblenden der Browserleiste
+   neu berechnet und kachelt den Verlauf (sichtbarer Sprung im unteren Drittel). Das Element ist bewusst höher als der Bildschirm. */
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:100vh;height:100lvh;z-index:-1;pointer-events:none;background:linear-gradient(160deg,var(--bg1),var(--bg2)) no-repeat}
 main{max-width:760px;margin:0 auto}
 header{text-align:center;padding:28px 0 12px}
 h1{font-size:1.1rem;font-weight:500;margin:0;opacity:.9}
@@ -99,11 +103,13 @@ a{color:#fff}small,.mut{color:var(--mut);font-size:.8rem}
 <script>
 // ===== EINSTELLUNGEN – hier darfst du ändern =====
 const LAT = 51.2296, LON = 8.5605, HOEHE = 620;
-const VERSION = "2026-12-04";
+const VERSION = "2026-12-06";
 // Webcams: Beispiel (ohne // davor einfügen): {name:"Kahler Asten", bild:"https://…/bild.jpg", link:"https://…"}
 // "bild" nur eintragen, wenn der Betreiber die Einbindung erlaubt; sonst nur "link" (öffnet die Seite).
 const WEBCAMS = [
-  {name:"Sprungschanze: Panorama in voller Größe", link:"https://winterberg.panomax.com/sprungschanze", quelle:"Panomax / Winterberg"}
+  {name:"Sprungschanze: Panorama in voller Größe", link:"https://winterberg.panomax.com/sprungschanze", quelle:"Panomax / Winterberg"},
+  // YouTube-Livestream: nur die Video-ID (der Teil nach /live/ bzw. v=) eintragen
+  {name:"Olsberg: Livebild (Bigger Hof / Platzhirsch)", yt:"_jAlzVCAoe8", link:"https://www.youtube.com/live/_jAlzVCAoe8", quelle:"YouTube · Hotel-Restaurant Bigger Hof, Olsberg"}
 ];
 // ==================================================
 const WMO={0:["☀️","Klar"],1:["🌤️","Überwiegend klar"],2:["⛅","Wolkig"],3:["☁️","Bedeckt"],45:["🌫️","Nebel"],48:["🌫️","Reifnebel"],51:["🌦️","Leichter Nieselregen"],53:["🌦️","Nieselregen"],55:["🌧️","Starker Nieselregen"],56:["🌧️","Gefrierender Niesel"],57:["🌧️","Gefrierender Niesel"],61:["🌧️","Leichter Regen"],63:["🌧️","Regen"],65:["🌧️","Starker Regen"],66:["🌧️","Gefrierender Regen"],67:["🌧️","Gefrierender Regen"],71:["🌨️","Leichter Schneefall"],73:["🌨️","Schneefall"],75:["❄️","Starker Schneefall"],77:["🌨️","Schneegriesel"],80:["🌦️","Schauer"],81:["🌧️","Schauer"],82:["⛈️","Starke Schauer"],85:["🌨️","Schneeschauer"],86:["❄️","Starke Schneeschauer"],95:["⛈️","Gewitter"],96:["⛈️","Gewitter mit Hagel"],99:["⛈️","Gewitter mit Hagel"]};
@@ -134,7 +140,22 @@ const dayCode=(D,j)=>{
   if(c>=51&&pr>=1){const snow=(c>=71&&c<=77)||c===85||c===86;return ra!=null&&ra>=.35?(snow?1002:1001):c}
   if(ra==null)return c<=3?c:3;
   if((c===45||c===48)&&ra<.3)return c;
-  return ra>=.7?0:ra>=.45?1:ra>=.2?2:3};
+  return sunBand(ra)};
+// Gleiche Schwellen für Tag, Stunde und aktuell: Anteil Sonnenschein an der Tageslichtzeit -> Himmelscode 0–3
+function sunBand(ra){return ra>=.7?0:ra>=.45?1:ra>=.2?2:3}
+// Korrigiert den reinen Bewölkungs-Code des Modells (0–3) mit der Sonnenscheindauer.
+// Das Modell zählt auch dünne Schleierwolken als "wolkig", obwohl die Sonne scheint.
+// Open-Meteo liefert sunshine_duration als Summe der VORHERIGEN Stunde -> Mittel aus Stunde i und i+1 (zentriert auf i).
+// Niederschlag/Nebel/Gewitter (Code >3) bleiben unverändert; ohne Daten oder nachts gilt der Modellcode.
+function hourCode(H,D,i,c){
+  if(c>3)return c;
+  let s=0,d=0;
+  for(const j of [i,i+1]){
+    const sd=H.sunshine_duration?.[j],t=H.time[j];if(sd==null||!t)continue;
+    const q=D.time.indexOf(t.slice(0,10));if(q<0)continue;
+    const e=new Date(t).getTime(),a=Math.max(e-36e5,new Date(D.sunrise[q]).getTime()),b=Math.min(e,new Date(D.sunset[q]).getTime());
+    d+=Math.max(0,b-a)/1e3;s+=sd}
+  return d>=2400?sunBand(Math.min(1,s/d)):c}
 const $=id=>document.getElementById(id);
 const nowIdx=a=>a.findIndex(x=>new Date(x)>=new Date(Date.now()-36e5));
 const dir=d=>["N","NO","O","SO","S","SW","W","NW"][Math.round(d/45)%8];
@@ -154,7 +175,7 @@ async function main(){lastRun=Date.now();
   const base=`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&elevation=${HOEHE}&timezone=Europe%2FBerlin&wind_speed_unit=kmh`;
   try{
     const [m,c]=await Promise.all([
-      get(base+"&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,cloud_cover,precipitation,dew_point_2m,is_day&past_hours=3&hourly=temperature_2m,apparent_temperature,visibility,pressure_msl,precipitation,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation_probability,weather_code,snow_depth,freezing_level_height,snowfall,snowfall_height&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,sunshine_duration,wind_gusts_10m_max,uv_index_max,sunrise,sunset&forecast_days=7"),
+      get(base+"&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,cloud_cover,precipitation,dew_point_2m,is_day&past_hours=3&hourly=sunshine_duration,temperature_2m,apparent_temperature,visibility,pressure_msl,precipitation,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation_probability,weather_code,snow_depth,freezing_level_height,snowfall,snowfall_height&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,sunshine_duration,wind_gusts_10m_max,uv_index_max,sunrise,sunset&forecast_days=7"),
       get(base+"&hourly=temperature_2m,precipitation&models=icon_d2,ecmwf_ifs025,gfs_seamless&forecast_days=3")
     ]);
     render(m);chart(m,c);clearTimeout(retryT);
@@ -173,15 +194,15 @@ function render(m){
   (()=>{const h=m.hourly,k=nowIdx(h.time),sum=n=>h.snowfall?h.snowfall.slice(k,k+n).reduce((a,b)=>a+(b||0),0):null,
     cm=v=>v==null?"–":r(v,1).replace(".",",")+" cm",sh=h.snowfall_height?.[k],sd=h.snow_depth?.[k];
     $("snow").innerHTML=[["Schneehöhe",sd==null?"–":r(sd*100)+" cm"],["Neuschnee 24 h",cm(sum(24))],["Neuschnee 72 h",cm(sum(72))],["Schneefallgrenze",sh==null?"–":r(sh)+" m"]].map(([a,b])=>`<div><b>${b}</b><span>${a}</span></div>`).join("")})();
-  const n=m.current,[i,t]=w(n.weather_code);
-  theme(n.weather_code,n.is_day);
-  $("ico").innerHTML=ic(n.weather_code,n.is_day);$("temp").textContent=r(n.temperature_2m)+"°";$("desc").textContent=t;$("feels").textContent="Gefühlt "+r(n.apparent_temperature)+"°";
+  const n=m.current,cc=hourCode(m.hourly,m.daily,nowIdx(m.hourly.time),n.weather_code),[i,t]=w(cc);
+  theme(cc,n.is_day);
+  $("ico").innerHTML=ic(cc,n.is_day);$("temp").textContent=r(n.temperature_2m)+"°";$("desc").textContent=t;$("feels").textContent="Gefühlt "+r(n.apparent_temperature)+"°";
   const D=m.daily,H=m.hourly,dayAt=t=>{const q=D.time.indexOf(t.slice(0,10));return t>=D.sunrise[q]&&t<D.sunset[q]?1:0},k=nowIdx(H.time),
         snow=H.snow_depth[k],fl=H.freezing_level_height[k];
   const p3=H.pressure_msl?.[k-3],dp=p3==null?null:H.pressure_msl[k]-p3,tw=dp==null?"":dp>=1?"steigend":dp<=-1?"fallend":"stabil",ta=dp==null?"":dp>=1?" ↗":dp<=-1?" ↘":" →",vis=H.visibility?.[k];
   const items=[["Wind",r(n.wind_speed_10m)+" km/h "+dir(n.wind_direction_10m)],["Böen",r(n.wind_gusts_10m)+" km/h"],["Taupunkt",r(n.dew_point_2m)+" °C"],["Sicht",vis==null?"–":r(vis/1000,1).replace(".",",")+" km"],["Luftfeuchte",r(n.relative_humidity_2m)+" %"],["Luftdruck"+(tw?" · "+tw:""),r(n.pressure_msl)+" hPa"+ta],["Bewölkung",r(n.cloud_cover)+" %"],["Niederschlag",r(n.precipitation,1)+" mm"],["Schneehöhe",snow==null?"–":r(snow*100)+" cm"],["Nullgradgrenze",r(fl)+" m"],["UV heute",r(m.daily.uv_index_max[0],1)]];
   $("now").innerHTML=items.map(([a,b])=>`<div><b>${b}</b><span>${a}</span></div>`).join("");
-  $("hours").innerHTML=H.time.slice(k,k+24).map((x,j)=>`<div class="h">${j===0?"Jetzt":hh(x)}<i>${ic(H.weather_code[k+j],dayAt(x))}</i><b>${r(H.temperature_2m[k+j])}°</b><br><small>${r(H.precipitation_probability[k+j])}%</small></div>`).join("");
+  $("hours").innerHTML=H.time.slice(k,k+24).map((x,j)=>`<div class="h">${j===0?"Jetzt":hh(x)}<i>${ic(hourCode(H,D,k+j,H.weather_code[k+j]),dayAt(x))}</i><b>${r(H.temperature_2m[k+j])}°</b><br><small>${r(H.precipitation_probability[k+j])}%</small></div>`).join("");
   const avgW=dt=>{let t=0,n=0;H.time.forEach((x,i)=>{const v=H.wind_speed_10m[i];if(x.startsWith(dt)&&v!=null){t+=v;n++}});return n?t/n:null};
   $("days").innerHTML='<div class="d dh"><span>Tag</span><span></span><span>Temperatur</span><span>Sonne<br>Std.</span><span>Wind<br>km/h</span><span>Regen<br>mm</span></div>'+D.time.map((x,j)=>{const mn=D.temperature_2m_min[j],mx=D.temperature_2m_max[j];
     return `<div class="d"><span>${dayLbl(x)}</span><span>${ic(dayCode(D,j))}</span><span>${r(mn)}° / <b>${r(mx)}°</b></span><span>${r(D.sunshine_duration[j]/3600,1)}</span><span>${r(avgW(x))}</span><span>${r(D.precipitation_sum[j],1)}</span></div>`}).join("");
@@ -274,7 +295,7 @@ async function nowcast(){
       else{const m=mn(T[e]-Q-now);txt=m<=5?`${st(k0)} ${k} – endet gleich`:`${st(k0)} ${k} – endet in ca. ${fm(m)}`}
     }else{
       const i=T.findIndex((t,j)=>j>k0&&wet(j));
-      if(i<0){ico=ic(2);txt="Trocken – in den nächsten 4 Stunden kein Niederschlag"}
+      if(i<0){ico=svg('<circle cx="32" cy="32" r="20" fill="none" stroke="#a7f3d0" stroke-width="4"/><path d="M22 33l7 7 14-15" fill="none" stroke="#a7f3d0" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>');txt="Trocken – in den nächsten 4 Stunden kein Niederschlag"}
       else{const m=mn(Math.max(now,T[i]-Q)-now),k=kind(i);ico=ic(k==="Schnee"?71:61);txt=m<=5?`${st(i)} ${k} setzt gleich ein`:`${st(i)} ${k} beginnt in ca. ${fm(m)}`}
     }
     el.innerHTML=`<div class="nc">${ico}<div><b>${txt}</b><br><small>15-Minuten-Prognose · Stand ${hm(now)} Uhr</small></div></div>`;
@@ -289,7 +310,7 @@ async function warnings(){
   }catch(e){$("warnings").innerHTML='<div class="wok">Warnungen derzeit nicht abrufbar</div>'}
 }
 function webcams(){
-  $("cams").innerHTML=WEBCAMS.length?WEBCAMS.map(c=>`<div><b>${c.name}</b>${c.bild?`<a href="${c.link||c.bild}" target="_blank"><img src="${c.bild}?t=${Math.floor(Date.now()/3e5)}" alt="${c.name}" loading="lazy"></a>`:`<br><a class="btn" href="${c.link}" target="_blank" rel="noopener">📷 Live-Webcam öffnen</a>`}${c.quelle?`<br><small>Quelle: ${c.quelle}</small>`:""}</div>`).join(""):'<span class="mut">Noch keine Webcam eingetragen. Siehe Anleitung oben in der Datei index.html (Bereich „WEBCAMS“).</span>';
+  $("cams").innerHTML=WEBCAMS.length?WEBCAMS.map(c=>`<div style="margin-top:14px"><b>${c.name}</b>${c.yt?`<div style="position:relative;aspect-ratio:16/9;margin-top:8px;border-radius:12px;overflow:hidden;background:#000"><iframe src="https://www.youtube-nocookie.com/embed/${c.yt}?playsinline=1&rel=0" title="${c.name}" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe></div><a class="btn" href="${c.link}" target="_blank" rel="noopener">▶ Auf YouTube öffnen</a>`:c.bild?`<a href="${c.link||c.bild}" target="_blank"><img src="${c.bild}?t=${Math.floor(Date.now()/3e5)}" alt="${c.name}" loading="lazy"></a>`:`<br><a class="btn" href="${c.link}" target="_blank" rel="noopener">📷 Live-Webcam öffnen</a>`}${c.quelle?`<br><small>Quelle: ${c.quelle}</small>`:""}</div>`).join(""):'<span class="mut">Noch keine Webcam eingetragen. Siehe Anleitung oben in der Datei index.html (Bereich „WEBCAMS“).</span>';
 }
 const tm=d=>d?d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}):"–";
 function moonSvg(p){const f=p>.5?1-p:p,k=Math.cos(2*Math.PI*f),rx=(24*Math.abs(k)).toFixed(1);
