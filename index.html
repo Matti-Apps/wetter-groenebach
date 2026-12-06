@@ -125,7 +125,7 @@ details summary{cursor:pointer;font-weight:600;list-style-position:inside}
 <ul>
 <li><b>Open-Meteo</b> – Wetter-, Pollen- und Modelldaten</li>
 <li><b>Bright Sky / Deutscher Wetterdienst</b> – Warnungen und Messwerte der Stationen</li>
-<li><b>Tankerkönig</b> (MTS-K) – Dieselpreise; dein persönlicher API-Schlüssel wird nur in deinem Browser gespeichert und mit jeder Abfrage an Tankerkönig übertragen</li>
+<li><b>Tankerkönig</b> (MTS-K) – Dieselpreise; dein persönlicher API-Schlüssel (in der App eingegeben oder in der index.html hinterlegt) wird mit jeder Abfrage an Tankerkönig übertragen</li>
 <li><b>Deutscher Wetterdienst</b> – Niederschlagsradar (ersatzweise <b>RainViewer</b>)</li>
 <li><b>OpenStreetMap</b> – Kartenkacheln im Radar</li>
 <li><b>cdnjs (Cloudflare)</b> und <b>jsDelivr</b> – Bibliotheken (Chart.js, Leaflet, SunCalc)</li>
@@ -138,7 +138,7 @@ details summary{cursor:pointer;font-weight:600;list-style-position:inside}
 <script>
 // ===== EINSTELLUNGEN – hier darfst du ändern =====
 const LAT = 51.2296, LON = 8.5605, HOEHE = 620;
-const VERSION = "2026-12-06.3";
+const VERSION = "2026-12-06.4";
 // Webcams: Beispiel (ohne // davor einfügen): {name:"Kahler Asten", bild:"https://…/bild.jpg", link:"https://…"}
 // "bild" nur eintragen, wenn der Betreiber die Einbindung erlaubt; sonst nur "link" (öffnet die Seite).
 const WEBCAMS = [
@@ -395,6 +395,12 @@ async function observed(){
 // Es wird ein kostenloser, persönlicher API-Schlüssel von https://creativecommons.tankerkoenig.de gebraucht (Eingabe in der Karte,
 // gespeichert nur im Browser). Die Tankstellen werden einmal per Ort und Name/Straße gesucht und ihre IDs gemerkt.
 // Tankerkönig bittet um höchstens einen Abruf alle 15 Minuten.
+// Key für den Zugriff auf die freie Tankerkönig-Spritpreis-API.
+// Für einen eigenen Key bitte hier registrieren: https://creativecommons.tankerkoenig.de
+// Ist hier kein gültiger Key eingetragen, fragt die Karte "Dieselpreise" ihn in der App ab (gespeichert nur im Browser).
+// Achtung: Ein hier eingetragener Key steht im Klartext in dieser Datei – nur eintragen, wenn die Datei privat bleibt.
+const tankerkoenig_api_key='xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx'; // TODO: Key ersetzen
+const tkFixed=/^[0-9a-f]{8}-([0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(tankerkoenig_api_key);
 const TK="https://creativecommons.tankerkoenig.de/json/";
 const TKQ={BRI:{lat:51.396,lon:8.571,rad:6},OLS:{lat:51.3547,lon:8.4916,rad:4},WIN:{lat:51.215,lon:8.5,rad:10},MED:{lat:51.1989,lon:8.7186,rad:5}};
 // place = Ortsname in den MTS-K-Daten, find = Name/Marke, alt = Straße (die EC-Tankstelle Rolfes steht im MTS-K unter dem Namen "TS")
@@ -416,7 +422,7 @@ function tkSetup(el,msg){
     ls.set("tkKey",v);ls.del("tkMap");diesel(true)};
 }
 async function diesel(force){
-  const el=$("diesel"),key=ls.get("tkKey");
+  const el=$("diesel"),key=tkFixed?tankerkoenig_api_key:ls.get("tkKey");
   if(!key){tkSetup(el);return}
   if(!force&&Date.now()-dieselAt<15*6e4&&el.dataset.ok)return;
   const call=async path=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12e3);
@@ -442,14 +448,16 @@ async function diesel(force){
     el.innerHTML=sum+rows.map(x=>{const m=x.m,stt=x.open?"geöffnet":x.st==="closed"?"geschlossen":x.m.id?"keine Preisangabe":"",
         meta=m.id?`${m.brand||m.name||""} · ${m.street||""} ${m.nr||""}, ${m.place||""}`:"in den Tankerkönig-Daten nicht gefunden";
       return `<div class="fr${x===best?" best":""}${rank(x)>0?" off":""}"><div><b>${esc(x.t.n)}</b><small>${esc(meta.trim())}${stt?" · "+stt:""}</small></div><span class="t">${x.price!=null?eur(x.price):"–"}</span></div>`}).join("")
-      +`<small class="mut">Stand ${hm(Date.now())} Uhr · <a href="#" id="tkreset">Schlüssel ändern</a></small>`;
+      +`<small class="mut">Stand ${hm(Date.now())} Uhr${tkFixed?"":' · <a href="#" id="tkreset">Schlüssel ändern</a>'}</small>`;
     el.dataset.ok="1";dieselAt=Date.now();
-    $("tkreset").onclick=e=>{e.preventDefault();ls.del("tkKey");ls.del("tkMap");dieselAt=0;diesel(true)};
+    const rs=$("tkreset");if(rs)rs.onclick=e=>{e.preventDefault();ls.del("tkKey");ls.del("tkMap");dieselAt=0;diesel(true)};
   }catch(e){
     const msg=String(e&&e.message||e);
-    if(/api|key|schl/i.test(msg)&&!/network|fetch|abort/i.test(msg)){ls.del("tkMap");tkSetup(el,`Tankerkönig meldet: ${msg}. Bitte den Schlüssel prüfen.`)}
-    else if(!el.dataset.ok)el.innerHTML=`<span class="mut">Dieselpreise derzeit nicht abrufbar (${esc(msg==="Failed to fetch"?"Netzwerk oder Browser-Sperre":msg)}). <a href="#" id="tkreset">Schlüssel ändern</a></span>`,
-      $("tkreset").onclick=ev=>{ev.preventDefault();ls.del("tkKey");ls.del("tkMap");diesel(true)};
+    if(/api|key|schl/i.test(msg)&&!/network|fetch|abort/i.test(msg)){ls.del("tkMap");
+      if(tkFixed)el.innerHTML=`<span class="mut">Tankerkönig meldet: ${esc(msg)}. Bitte den Schlüssel in der index.html (tankerkoenig_api_key) prüfen.</span>`;
+      else tkSetup(el,`Tankerkönig meldet: ${msg}. Bitte den Schlüssel prüfen.`)}
+    else if(!el.dataset.ok)el.innerHTML=`<span class="mut">Dieselpreise derzeit nicht abrufbar (${esc(msg==="Failed to fetch"?"Netzwerk oder Browser-Sperre":msg)}).${tkFixed?"":' <a href="#" id="tkreset">Schlüssel ändern</a>'}</span>`,
+      (rs=>{if(rs)rs.onclick=ev=>{ev.preventDefault();ls.del("tkKey");ls.del("tkMap");diesel(true)}})($("tkreset"));
   }
 }
 // ===== Ausflugswetter: Grönebach im Vergleich zur Umgebung =====
