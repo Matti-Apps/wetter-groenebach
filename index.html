@@ -60,8 +60,8 @@ a{color:#fff}small,.mut{color:var(--mut);font-size:.8rem}
 .moon{display:flex;align-items:center;gap:12px;margin-top:14px}
 .cams img{width:100%;border-radius:12px;margin-top:8px}
 @keyframes sh{to{background-position:-200% 0}}
-.grid:empty,#hours:empty,#days:empty,#trip:empty{min-height:72px;border-radius:12px;background:linear-gradient(90deg,rgba(255,255,255,.08),rgba(255,255,255,.24),rgba(255,255,255,.08));background-size:200% 100%;animation:sh 1.4s linear infinite}
-@media(prefers-color-scheme:dark){.basemap{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.9) saturate(.6)}}
+.grid:empty,#hours:empty,#days:empty,#trip:empty,#diesel:empty{min-height:72px;border-radius:12px;background:linear-gradient(90deg,rgba(255,255,255,.08),rgba(255,255,255,.24),rgba(255,255,255,.08));background-size:200% 100%;animation:sh 1.4s linear infinite}
+@media(prefers-color-scheme:dark){.basemap{filter:invert(1) hue-rotate(180deg) brightness(1.9) contrast(.75) saturate(.7)}}
 .top{display:grid;grid-template-columns:42px 1fr 42px;align-items:center;gap:6px}
 .top::before{content:""}
 .top h1{font-size:.95rem;text-align:center;line-height:1.3}
@@ -73,6 +73,15 @@ a{color:#fff}small,.mut{color:var(--mut);font-size:.8rem}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .mapctr a{display:flex!important;align-items:center;justify-content:center}
 .pol:empty{display:none}
+.obsrow{margin-top:6px}.obsrow:first-of-type{margin-top:4px}
+#diesel .fr{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 8px;border-top:1px solid rgba(255,255,255,.18)}
+#diesel .fr small{display:block;line-height:1.35}
+#diesel .fr .t{font-size:1.25rem;font-weight:500;font-variant-numeric:tabular-nums}
+#diesel .fr.best{background:rgba(255,255,255,.16);border-radius:12px;border-top-color:transparent}
+#diesel .fr.off{opacity:.6}
+#diesel input{width:100%;box-sizing:border-box;margin-top:8px;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.15);color:#fff;font:inherit}
+#diesel input::placeholder{color:rgba(255,255,255,.6)}
+button.btn{border:0;color:#fff;font:inherit;font-weight:600;cursor:pointer}
 details summary{cursor:pointer;font-weight:600;list-style-position:inside}
 .priv{font-size:.85rem;line-height:1.5;color:var(--mut)}.priv ul{margin:6px 0 8px;padding-left:20px}.priv li{margin:3px 0}
 #trip .c{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:10px;padding:10px 8px;border-top:1px solid rgba(255,255,255,.18)}
@@ -107,13 +116,16 @@ details summary{cursor:pointer;font-weight:600;list-style-position:inside}
 <script type="text/javascript">if(window.PmaxThumbnail){PmaxThumbnail.place({"instance":4055334});}</script></div>
 <div id="cams"></div></section>
 <section class="card" id="tripcard"><h2>🚗 Ausflugswetter: wohin heute?</h2><div id="trip"></div><small>Bewertet werden Niederschlag, Nebel, Sonne und Temperatur der nächsten 4 Stunden (Modellwerte je Ort). Weitere Strecken werden etwas strenger bewertet. Das ist eine Orientierung – Straßenverhältnisse wie Glätte oder Schnee bitte selbst prüfen.</small></section>
+<section class="card" id="dieselcard"><h2>⛽ Dieselpreise</h2><div id="diesel"></div><small>Preise: Markttransparenzstelle für Kraftstoffe (MTS-K), bereitgestellt von <a href="https://creativecommons.tankerkoenig.de" target="_blank" rel="noopener">Tankerkönig</a> (CC BY 4.0). Die Preise werden höchstens alle 15 Minuten abgefragt und können kurz hinter dem Zapfsäulenpreis zurückliegen.</small></section>
+<p class="mut" id="foot" style="text-align:center">Daten: Open-Meteo (DWD ICON, ECMWF, GFS), Brightsky/DWD, Dieselpreise von Tankerkönig/MTS-K (CC BY 4.0), Radar vom <a href="https://www.dwd.de/copyright" target="_blank" rel="noopener">Deutschen Wetterdienst</a> (Ersatz: RainViewer), Karte © OpenStreetMap, Pollen: CAMS über Open-Meteo, Sonne/Mond berechnet mit SunCalc. Keine amtliche Warnung – maßgeblich ist <a href="https://www.dwd.de">dwd.de</a>.<br><span id="stand"></span> · Version <span id="ver"></span></p>
 <!-- Hinweis: Wird die App öffentlich genutzt, braucht sie zusätzlich ein Impressum (Name, Anschrift, Kontakt) und eine eigene Datenschutzerklärung. -->
 <section class="card"><details><summary>Datenschutz &amp; externe Dienste</summary><div class="priv">
 <p>Die App hat keinen eigenen Server und nutzt weder Cookies noch Tracking. Im Browser werden nur der letzte Wetterstand (für die Offline-Anzeige) sowie die App-Dateien und Bibliotheken (Service Worker) zwischengespeichert. Dein Gerätestandort wird nicht abgefragt: Alle Wetterdaten gelten für den festen Ort Grönebach.</p>
 <p>Beim Öffnen der App ruft dein Gerät die folgenden externen Dienste direkt ab. Technisch bedingt erhalten diese dabei deine IP-Adresse und Browser-Angaben:</p>
 <ul>
 <li><b>Open-Meteo</b> – Wetter-, Pollen- und Modelldaten</li>
-<li><b>Bright Sky / Deutscher Wetterdienst</b> – Warnungen und Messwerte</li>
+<li><b>Bright Sky / Deutscher Wetterdienst</b> – Warnungen und Messwerte der Stationen</li>
+<li><b>Tankerkönig</b> (MTS-K) – Dieselpreise; dein persönlicher API-Schlüssel wird nur in deinem Browser gespeichert und mit jeder Abfrage an Tankerkönig übertragen</li>
 <li><b>Deutscher Wetterdienst</b> – Niederschlagsradar (ersatzweise <b>RainViewer</b>)</li>
 <li><b>OpenStreetMap</b> – Kartenkacheln im Radar</li>
 <li><b>cdnjs (Cloudflare)</b> und <b>jsDelivr</b> – Bibliotheken (Chart.js, Leaflet, SunCalc)</li>
@@ -121,12 +133,12 @@ details summary{cursor:pointer;font-weight:600;list-style-position:inside}
 </ul>
 <p>Dies ist eine allgemeine Information und keine Rechtsberatung.</p>
 </div></details></section>
-<p class="mut" id="foot" style="text-align:center">Daten: Open-Meteo (DWD ICON, ECMWF, GFS), Brightsky/DWD, Radar vom <a href="https://www.dwd.de/copyright" target="_blank" rel="noopener">Deutschen Wetterdienst</a> (Ersatz: RainViewer), Karte © OpenStreetMap, Pollen: CAMS über Open-Meteo, Sonne/Mond berechnet mit SunCalc. Keine amtliche Warnung – maßgeblich ist <a href="https://www.dwd.de">dwd.de</a>.<br><span id="stand"></span> · Version <span id="ver"></span></p>
+
 </main>
 <script>
 // ===== EINSTELLUNGEN – hier darfst du ändern =====
 const LAT = 51.2296, LON = 8.5605, HOEHE = 620;
-const VERSION = "2026-12-06.2";
+const VERSION = "2026-12-06.3";
 // Webcams: Beispiel (ohne // davor einfügen): {name:"Kahler Asten", bild:"https://…/bild.jpg", link:"https://…"}
 // "bild" nur eintragen, wenn der Betreiber die Einbindung erlaubt; sonst nur "link" (öffnet die Seite).
 const WEBCAMS = [
@@ -146,7 +158,7 @@ const w=c=>WMO[c]||["❔","–"];
 // Tagsüber "Sonnig" statt "Klar" (nachts bleibt "Klar")
 const wd=(c,day)=>day&&c===0?"Sonnig":day&&c===1?"Überwiegend sonnig":w(c)[1];
 const CL='<path d="M20 46a10 10 0 0 1-1-20 14 14 0 0 1 27 3 8.5 8.5 0 0 1-1 17z" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" stroke-linejoin="round"/>';
-const SUN='<circle cx="32" cy="32" r="11" fill="#fbbf24"/><circle cx="32" cy="32" r="18" fill="none" stroke="#fbbf24" stroke-width="4" stroke-linecap="round" stroke-dasharray="0.1 9.85"/>';
+const SUN='<circle cx="32" cy="32" r="11" fill="#fbbf24"/><circle cx="32" cy="32" r="18" fill="none" stroke="#fbbf24" stroke-width="4" stroke-linecap="round" pathLength="120" stroke-dasharray="0.1 9.9"/>';
 const MOON='<path d="M38 12a19 19 0 1 0 15 30 16 16 0 0 1-15-30z" fill="#fde68a"/>';
 const cl=(t="")=>`<g transform="${t}">${CL}</g>`;
 const svg=b=>`<svg class="ic" viewBox="0 0 64 64" aria-hidden="true">${b}</svg>`;
@@ -229,7 +241,7 @@ async function main(){lastRun=Date.now();
     if(s){try{const o=JSON.parse(s);render(o.m);chart(o.m,o.c);$("stand").textContent="⚠️ Offline – letzter Stand: "+new Date(o.t).toLocaleString("de-DE",{timeZone:TZ})}catch(e2){$("desc").textContent="Keine Verbindung."}}
     else $("desc").textContent="Daten konnten nicht geladen werden. Bitte später erneut versuchen.";
   }
-  warnings();webcams();pollen();trips();observed();
+  warnings();webcams();pollen();trips();observed();diesel();
 }
 // ===== Wintersport & Schnee: kompakte Zusammenfassung der nächsten 24 Stunden =====
 function winter(m){
@@ -338,24 +350,107 @@ async function pollen(){
     el.innerHTML=`<span class="pi">🌾</span><div><b style="color:${col}">Gräserpollen: ${txt}</b><br><small>${(cur||0)>=1?`aktuell ${r(cur)} Pollen/m³ · höchster Wert in 24 h: ${r(mx)}`:mx>=1?`höchster Wert in den nächsten 24 h: ${r(mx)} Pollen/m³`:"Derzeit außerhalb der Gräser-Saison (meist Mai bis August)."}</small></div>`;
   }catch(e){el.style.display="none"}
 }
-// ===== Gemessene Werte der nächsten DWD-Station (Gegenprobe zum Modell) =====
+// ===== Gemessene Werte der DWD-Stationen Willingen und Winterberg (Gegenprobe zum Modell) =====
+// Die Station wird per Namen in der Umgebung gesucht (Bright Sky "sources") und dann einzeln abgefragt.
+// Gibt es sie nicht oder liefert sie nichts Aktuelles, wird sie weggelassen. Für Winterberg gilt auch die DWD-Station Kahler Asten.
+const OBS=[
+  {label:"Willingen",lat:51.2915,lon:8.5981,max:4000,rx:/willingen/i},
+  {label:"Winterberg",lat:51.1932,lon:8.5323,max:12000,rx:/winterberg|kahler asten/i}];
+const obsSrc={};
+const stName=n=>(n||"").replace(/[\s\-\/(]*hochsauerl\w*\.?\)?/i,"").trim().toLowerCase().replace(/(^|[\s\-\/])\S/g,x=>x.toUpperCase());
+async function obsStation(o){
+  let s=obsSrc[o.label];
+  if(s&&s.none&&Date.now()-s.none<216e5)return null;   // laut Suche nicht vorhanden: 6 Std. nicht erneut suchen
+  if(!s||s.none){
+    const a=await get(`https://api.brightsky.dev/current_weather?lat=${o.lat}&lon=${o.lon}&max_dist=${o.max}`),src=(a.sources||[]).find(x=>o.rx.test(x.station_name||""));
+    if(!src){obsSrc[o.label]={none:Date.now()};return null}
+    s=obsSrc[o.label]={lat:src.lat,lon:src.lon,name:src.station_name,height:src.height};
+  }
+  const b=await get(`https://api.brightsky.dev/current_weather?lat=${s.lat}&lon=${s.lon}&max_dist=1500`);   // nur diese Station
+  return b.weather?{w:b.weather,s}:null;
+}
 async function observed(){
   const el=$("obs");
   try{
-    const a=await get(`https://api.brightsky.dev/current_weather?lat=${LAT}&lon=${LON}&max_dist=40000`),w=a.weather,src=a.sources?.[0];
-    if(!w||!(Date.now()-Date.parse(w.timestamp)<90*6e4))throw 0;   // keine oder zu alte Messung -> Feld bleibt leer
-    const cond={fog:"Nebel",rain:"Regen",sleet:"Schneeregen",snow:"Schneefall",hail:"Hagel",thunderstorm:"Gewitter"}[w.condition],
-      cc=w.cloud_cover,sky=cc==null?null:cc<20?"klar":cc<50?"heiter":cc<85?"wolkig":"bedeckt",
-      sun=w.sunshine_60??w.sunshine,elev=window.SunCalc?SunCalc.getPosition(new Date(),LAT,LON).altitude*180/Math.PI:null,
-      sunOk=sun!=null&&elev!=null&&elev>=8,   // bei tiefer Sonne löst der Sensor oft nicht aus
-      parts=[w.temperature!=null?r(w.temperature,1)+" °C":null,cond||sky,sunOk?`Sonne ${r(sun)} von 60 Min.`:null,
-        w.visibility!=null&&w.visibility<2000?`Sicht ${r(w.visibility/1000,1)} km`:null].filter(Boolean),
-      nm=(src?.station_name||"DWD-Station").toLowerCase().replace(/(^|[\s-])\S/g,x=>x.toUpperCase()),
-      where=`${nm}${src?.distance!=null?", "+r(src.distance/1000)+" km":""}${src?.height!=null?", "+r(src.height)+" m":""}`;
-    let hint="";
-    if(sunOk&&curSky!=null&&((sun>=45&&curSky>=2&&curSky<=3)||(sun<=10&&curSky===0)))hint=` Das Modell sieht es anders (Kopfzeile: ${$("desc").textContent}).`;
-    el.innerHTML=`<span class="pi">📡</span><div><b>Gemessen: ${esc(parts.join(" · "))}</b><br><small>DWD-Station ${esc(where)} · ${hm(Date.parse(w.timestamp))} Uhr.${esc(hint)}</small></div>`;
-  }catch(e){if(!el.dataset.ok)el.innerHTML=""}
+    const res=(await Promise.all(OBS.map(o=>obsStation(o).catch(()=>null)))).filter(Boolean),rows=[],seen=new Set(),
+      elev=window.SunCalc?SunCalc.getPosition(new Date(),LAT,LON).altitude*180/Math.PI:null,   // bei tiefer Sonne löst der Sensor oft nicht aus
+      sky=c=>c==null?null:c<20?"klar":c<50?"heiter":c<85?"wolkig":"bedeckt";
+    for(const {w,s} of res){
+      const ts=Date.parse(w.timestamp),nm=stName(s.name);
+      if(!(Date.now()-ts<90*6e4)||seen.has(nm))continue;seen.add(nm);
+      const cond={fog:"Nebel",rain:"Regen",sleet:"Schneeregen",snow:"Schneefall",hail:"Hagel",thunderstorm:"Gewitter"}[w.condition],
+        sun=w.sunshine_60??w.sunshine,sunOk=sun!=null&&elev!=null&&elev>=8,pr=w.precipitation_60??w.precipitation_30??null,
+        parts=[w.temperature!=null?r(w.temperature,1)+" °C":null,cond||sky(w.cloud_cover),sunOk?`Sonne ${r(sun)} von 60 Min.`:null,
+          pr==null?null:pr>=.1&&!cond?`${r(pr,1)} mm Niederschlag (60 Min.)`:pr<.1&&!cond?"trocken":null,
+          w.visibility!=null&&w.visibility<2000?`Sicht ${r(w.visibility/1000,1)} km`:null].filter(Boolean);
+      if(parts.length)rows.push({nm,h:s.height,t:hm(ts),txt:parts.join(" · "),sunOk,sun});
+    }
+    if(!rows.length){el.innerHTML="";return}
+    const m=rows.find(x=>x.sunOk);let hint="";
+    if(m&&curSky!=null&&((m.sun>=45&&curSky>=2&&curSky<=3)||(m.sun<=10&&curSky===0)))hint=`Das Modell sieht es anders (Kopfzeile: ${$("desc").textContent}).`;
+    el.innerHTML=`<span class="pi">📡</span><div><b>Gemessen vom DWD</b>`+rows.map(x=>`<div class="obsrow"><b>${esc(x.nm)}</b> <small>${x.h!=null?r(x.h)+" m · ":""}${x.t} Uhr</small><br>${esc(x.txt)}</div>`).join("")+(hint?`<small>${esc(hint)}</small>`:"")+`</div>`;
+  }catch(e){}
+}
+// ===== Dieselpreise (Tankerkönig / MTS-K, CC BY 4.0) =====
+// Es wird ein kostenloser, persönlicher API-Schlüssel von https://creativecommons.tankerkoenig.de gebraucht (Eingabe in der Karte,
+// gespeichert nur im Browser). Die Tankstellen werden einmal per Ort und Name/Straße gesucht und ihre IDs gemerkt.
+// Tankerkönig bittet um höchstens einen Abruf alle 15 Minuten.
+const TK="https://creativecommons.tankerkoenig.de/json/";
+const TKQ={BRI:{lat:51.396,lon:8.571,rad:6},OLS:{lat:51.3547,lon:8.4916,rad:4},WIN:{lat:51.215,lon:8.5,rad:10},MED:{lat:51.1989,lon:8.7186,rad:5}};
+// place = Ortsname in den MTS-K-Daten, find = Name/Marke, alt = Straße (die EC-Tankstelle Rolfes steht im MTS-K unter dem Namen "TS")
+const TANKS=[
+  {n:"EC Tankstelle Rolfes",q:"BRI",place:/brilon/i,find:/rolfes/i,alt:/hoppecker/i},
+  {n:"Kaisers Energie Tankstelle Brilon",q:"BRI",place:/brilon/i,find:/kaiser/i},
+  {n:"Westfalen Tankstelle Olsberg",q:"OLS",place:/olsberg/i,find:/westfalen/i},
+  {n:"SB Tankstelle Niedersfeld",q:"WIN",place:/niedersfeld|winterberg/i,find:/\bsb\b/i},
+  {n:"Jet Tankstelle Winterberg",q:"WIN",place:/winterberg/i,find:/\bjet\b/i},
+  {n:"Calpam Tankstelle Medebach",q:"MED",place:/medebach/i,find:/calpam/i}];
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+let dieselAt=0;
+const eur=v=>v.toFixed(3).replace(".",",")+" €";
+function tkSetup(el,msg){
+  el.dataset.ok="";
+  el.innerHTML=`<div class="pol"><span class="pi">🔑</span><div><b>API-Schlüssel nötig</b><br><small>${esc(msg||"Die Preise kommen von Tankerkönig (MTS-K). Fordere auf creativecommons.tankerkoenig.de kostenlos einen Schlüssel an und füge ihn hier ein. Er wird nur in deinem Browser gespeichert.")}</small><input id="tkkey" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocomplete="off" spellcheck="false"><button class="btn" id="tksave">Speichern</button><br><small id="tkmsg"></small></div></div>`;
+  $("tksave").onclick=()=>{const v=$("tkkey").value.trim();
+    if(!/^[0-9a-f]{8}-([0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(v)){$("tkmsg").textContent="Das sieht nicht nach einem gültigen Schlüssel aus.";return}
+    ls.set("tkKey",v);ls.del("tkMap");diesel(true)};
+}
+async function diesel(force){
+  const el=$("diesel"),key=ls.get("tkKey");
+  if(!key){tkSetup(el);return}
+  if(!force&&Date.now()-dieselAt<15*6e4&&el.dataset.ok)return;
+  const call=async path=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12e3);
+    try{const res=await fetch(TK+path+"&apikey="+key,{signal:c.signal}),j=await res.json();if(!j.ok)throw new Error(j.message||"Tankerkönig-Fehler");return j}finally{clearTimeout(t)}};
+  try{
+    let map={};try{map=JSON.parse(ls.get("tkMap")||"{}")}catch(e){}
+    const need=TANKS.filter(t=>!(map[t.n]&&(map[t.n].id||Date.now()-map[t.n].miss<216e5)));   // nicht gefundene Tankstellen: 6 Std. Pause
+    for(const g of [...new Set(need.map(t=>t.q))]){
+      const Q=TKQ[g],j=await call(`list.php?lat=${Q.lat}&lng=${Q.lon}&rad=${Q.rad}&sort=dist&type=all`);
+      need.filter(t=>t.q===g).forEach(t=>{
+        const st=(j.stations||[]).find(x=>t.place.test(x.place||"")&&(t.find.test(`${x.name||""} ${x.brand||""}`)||(t.alt&&t.alt.test(x.street||""))));
+        map[t.n]=st?{id:st.id,name:st.name,brand:st.brand,street:st.street,nr:st.houseNumber,place:st.place}:{miss:Date.now()}});
+    }
+    ls.set("tkMap",JSON.stringify(map));
+    const ids=TANKS.map(t=>map[t.n]?.id).filter(Boolean),pr=ids.length?(await call(`prices.php?ids=${ids.join(",")}`)).prices||{}:{};
+    const rows=TANKS.map(t=>{const m=map[t.n]||{},p=m.id?pr[m.id]:null,price=typeof p?.diesel==="number"&&p.diesel>0?p.diesel:null;
+      return{t,m,price,open:p?.status==="open",st:p?.status}});
+    const rank=x=>x.price!=null&&x.open?0:x.price!=null?1:2;
+    rows.sort((x,y)=>rank(x)-rank(y)||(x.price??0)-(y.price??0));
+    const op=rows.filter(x=>rank(x)===0),best=op[0],worst=op[op.length-1];
+    const sum=best?`<div class="pol"><span class="pi">⛽</span><div><b>Am günstigsten: ${esc(best.t.n)} · ${eur(best.price)}/l</b>${op.length>1?`<br><small>Teuerste geöffnete: ${esc(worst.t.n)} (${eur(worst.price)}). Unterschied ${r((worst.price-best.price)*100,1).replace(".",",")} ct/l, bei 50 l ca. ${r((worst.price-best.price)*50,2).replace(".",",")} €.</small>`:""}</div></div>`
+      :`<div class="pol"><span class="pi">⛽</span><div><b>Keine aktuellen Dieselpreise</b><br><small>Alle gefundenen Tankstellen sind geschlossen oder melden keinen Preis.</small></div></div>`;
+    el.innerHTML=sum+rows.map(x=>{const m=x.m,stt=x.open?"geöffnet":x.st==="closed"?"geschlossen":x.m.id?"keine Preisangabe":"",
+        meta=m.id?`${m.brand||m.name||""} · ${m.street||""} ${m.nr||""}, ${m.place||""}`:"in den Tankerkönig-Daten nicht gefunden";
+      return `<div class="fr${x===best?" best":""}${rank(x)>0?" off":""}"><div><b>${esc(x.t.n)}</b><small>${esc(meta.trim())}${stt?" · "+stt:""}</small></div><span class="t">${x.price!=null?eur(x.price):"–"}</span></div>`}).join("")
+      +`<small class="mut">Stand ${hm(Date.now())} Uhr · <a href="#" id="tkreset">Schlüssel ändern</a></small>`;
+    el.dataset.ok="1";dieselAt=Date.now();
+    $("tkreset").onclick=e=>{e.preventDefault();ls.del("tkKey");ls.del("tkMap");dieselAt=0;diesel(true)};
+  }catch(e){
+    const msg=String(e&&e.message||e);
+    if(/api|key|schl/i.test(msg)&&!/network|fetch|abort/i.test(msg)){ls.del("tkMap");tkSetup(el,`Tankerkönig meldet: ${msg}. Bitte den Schlüssel prüfen.`)}
+    else if(!el.dataset.ok)el.innerHTML=`<span class="mut">Dieselpreise derzeit nicht abrufbar (${esc(msg==="Failed to fetch"?"Netzwerk oder Browser-Sperre":msg)}). <a href="#" id="tkreset">Schlüssel ändern</a></span>`,
+      $("tkreset").onclick=ev=>{ev.preventDefault();ls.del("tkKey");ls.del("tkMap");diesel(true)};
+  }
 }
 // ===== Ausflugswetter: Grönebach im Vergleich zur Umgebung =====
 // min = grobe Fahrzeit ab Grönebach in Minuten (Schätzung, nur zur Gewichtung der Empfehlung – gern anpassen)
@@ -365,7 +460,8 @@ const CITIES=[
   {n:"Paderborn",lat:51.7189,lon:8.7544,min:80},
   {n:"Soest",lat:51.5714,lon:8.1060,min:70},
   {n:"Dortmund",lat:51.5136,lon:7.4653,min:95},
-  {n:"Kassel",lat:51.3127,lon:9.4797,min:90}
+  {n:"Kassel",lat:51.3127,lon:9.4797,min:90},
+  {n:"Korbach",lat:51.2740,lon:8.8735,min:55}
 ];
 let homeM=null,curSky=null;
 // Bewertet die nächsten 4 Stunden: Niederschlag, Nebel, Sonne, Temperatur -> Text + Punktzahl (höher = besser)
@@ -404,6 +500,7 @@ async function trips(){
     const h=homeM&&assess(homeM.current,homeM.hourly,homeM.daily);
     if(h)rows.push({n:"Grönebach",home:true,net:h.score,...h});
     CITIES.forEach((c,i)=>{const x=L[i]&&assess(L[i].current,L[i].hourly,L[i].daily);if(x)rows.push({n:c.n,net:x.score-c.min/30,...x})});
+    rows.sort((x,y)=>x.n.localeCompare(y.n,"de"));   // alphabetisch, Grönebach eingeordnet
     const home=rows.find(x=>x.home),cs=rows.filter(x=>!x.home).sort((x,y)=>y.net-x.net),best=cs[0];
     if(!best)throw 0;
     let rec,hl;
@@ -418,7 +515,7 @@ async function trips(){
     const card=$("tripcard"),up=!!(home&&home.bad&&best.net-home.net>=2);
     card.querySelector("h2").textContent=up?"🚗 Hier ist es heute besser":"🚗 Ausflugswetter: wohin heute?";
     if(up){if(card.previousElementSibling!==$("warnings"))$("warnings").after(card)}
-    else if(card.nextElementSibling!==$("foot"))$("foot").before(card);
+    else if(card.nextElementSibling!==$("dieselcard"))$("dieselcard").before(card);
     el.innerHTML=`<div class="pol"><span class="pi">${rec[0]}</span><div><b>${esc(rec[1])}</b><br><small>${esc(rec[2])}</small></div></div>`
       +rows.map(x=>`<div class="c${x===hl?" best":""}">${ic(x.icon,x.day)}<div><b>${x.n}${x.home?" (hier)":""}</b><small>${esc(x.text)}</small></div><span class="t">${r(x.t)}°</span></div>`).join("")
       +`<small class="mut">Stand ${hm(Date.now())} Uhr</small>`;
@@ -482,7 +579,7 @@ function sunmoon(){
 }
 let dwdKey="",rvKey="",map,layers=[],fi=0,timer,playing=!matchMedia("(prefers-reduced-motion: reduce)").matches;
 const DWD="https://maps.dwd.de/geoserver/dwd/wms",DL="dwd:Radar_wn-product_1x1km_ger";
-function show(i){fi=i;layers.forEach((l,j)=>l.setOpacity(j===i?.75:0));$("slider").value=i;$("rtime").textContent=layers[i]?layers[i].t:"–"}
+function show(i){fi=i;layers.forEach((l,j)=>l.setOpacity(j===i?.8:0));$("slider").value=i;$("rtime").textContent=layers[i]?layers[i].t:"–"}
 function initMap(){if(map)return;map=L.map("map",{scrollWheelZoom:false}).setView([LAT,LON],8);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:12,attribution:"© OpenStreetMap",className:"basemap"}).addTo(map);
   L.circleMarker([LAT,LON],{radius:6,color:"#fff",weight:2,fillColor:"#e53e3e",fillOpacity:1}).addTo(map).bindTooltip("Grönebach");
