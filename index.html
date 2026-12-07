@@ -32,7 +32,7 @@ h1{font-size:1.1rem;font-weight:500;margin:0;opacity:.9}
 .grid b{display:block;font-size:1.25rem;font-weight:500}.grid span{font-size:.8rem;color:var(--mut)}
 .scroll{display:flex;gap:14px;overflow-x:auto;padding-bottom:6px}
 .h{min-width:58px;text-align:center;font-size:.9rem}.h i{font-style:normal;display:block}
-#days .d{display:grid;grid-template-columns:56px 34px 1fr 38px 40px 40px;align-items:center;gap:4px;padding:9px 0;border-top:1px solid rgba(255,255,255,.18);font-size:.9rem;font-variant-numeric:tabular-nums}
+#days .d{display:grid;grid-template-columns:54px 34px 1fr 36px 36px 58px;align-items:center;gap:4px;padding:9px 0;border-top:1px solid rgba(255,255,255,.18);font-size:.9rem;font-variant-numeric:tabular-nums}
 #days .d>span:nth-child(n+4){text-align:right}
 #days .d .ic{width:32px;height:32px;margin:0}
 #days .dh{font-size:.68rem;color:var(--mut);line-height:1.15;border-top:0;padding:0 0 6px;text-transform:uppercase;letter-spacing:.03em}
@@ -45,9 +45,9 @@ a{color:#fff}small,.mut{color:var(--mut);font-size:.8rem}
 .rc{display:flex;align-items:center;gap:10px;margin-top:10px}.rc input{flex:1}
 .rc button{border:0;border-radius:10px;padding:8px 14px;background:rgba(255,255,255,.3);color:#fff;font-size:1rem;cursor:pointer}
 .rose{display:flex;flex-wrap:wrap;align-items:center;gap:16px}.rose svg{width:230px;max-width:100%}.rose #rosetxt{flex:1;min-width:160px}
-.tw{max-height:380px;overflow:auto;border-radius:10px}
+.tw{border-radius:10px;overflow-x:auto}
 #ttab{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-#ttab th{position:sticky;top:0;background:rgba(30,40,60,.85);font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;padding:8px 6px}
+#ttab th{background:rgba(30,40,60,.85);font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;padding:8px 6px}
 #ttab{font-size:.88rem}
 #ttab td{text-align:center;padding:7px 6px;border-top:1px solid rgba(255,255,255,.15)}
 #ttab td:first-child,#ttab th:first-child{text-align:left}
@@ -61,7 +61,8 @@ a{color:#fff}small,.mut{color:var(--mut);font-size:.8rem}
 .cams img{width:100%;border-radius:12px;margin-top:8px}
 @keyframes sh{to{background-position:-200% 0}}
 .grid:empty,#hours:empty,#days:empty,#trip:empty,#diesel:empty{min-height:72px;border-radius:12px;background:linear-gradient(90deg,rgba(255,255,255,.08),rgba(255,255,255,.24),rgba(255,255,255,.08));background-size:200% 100%;animation:sh 1.4s linear infinite}
-@media(prefers-color-scheme:dark){.basemap{filter:invert(1) hue-rotate(180deg) brightness(1.9) contrast(.75) saturate(.7)}}
+.basemap{filter:saturate(.5)}
+@media(prefers-color-scheme:dark){.basemap{filter:invert(1) hue-rotate(180deg) brightness(1.9) contrast(.75) saturate(.3)}}
 .top{display:grid;grid-template-columns:42px 1fr 42px;align-items:center;gap:6px}
 .top::before{content:""}
 .top h1{font-size:.95rem;text-align:center;line-height:1.3}
@@ -90,23 +91,44 @@ details summary{cursor:pointer;font-weight:600;list-style-position:inside}
 #trip .c .t{font-size:1.3rem;font-weight:500;font-variant-numeric:tabular-nums}
 #trip .c.best{background:rgba(255,255,255,.16);border-radius:12px;border-top-color:transparent}
 .wok{font-size:.85rem;text-align:center;margin:6px 0;color:var(--mut)}
+.warn{text-shadow:none}
+details.wgrp>summary{list-style:none;cursor:pointer;margin:8px 0}
+details.wgrp>summary::-webkit-details-marker{display:none}
+details.wgrp>summary .chev{float:right;transition:transform .2s}
+details.wgrp[open]>summary .chev{transform:rotate(180deg)}
+details.wgrp .warn{margin:8px 0}
+.sublbl{display:block;margin:14px 0 8px}
+.tr{display:flex;align-items:center;gap:6px}
+.tr>span:first-child{min-width:2.2em;text-align:right}
+.tr>span:last-child{min-width:2.2em}
+.tr i{flex:1;position:relative;height:6px;border-radius:3px;background:rgba(255,255,255,.18);min-width:24px}
+.tr i b{position:absolute;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#7dd3fc,#fde68a)}
+#ttab .ic{width:30px;height:30px;margin:0 auto}
+#ttab:not(.all) .x{display:none}
+button.btn{border:0;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.rleg{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:.8rem;color:var(--mut)}
+.rleg i{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,#9bd1f5,#3b82f6,#22c55e,#facc15,#f97316,#dc2626,#a21caf)}
+.leaflet-tooltip.gtip{background:rgba(10,25,55,.85);color:#fff;border:0;font-weight:600;text-shadow:none;box-shadow:none}
+.leaflet-tooltip.gtip::before{display:none}
+#sun{grid-template-columns:repeat(3,1fr)}
+#rnow .nc{margin:0 0 12px}
 </style>
 </head>
 <body>
 <main>
 <header><div class="top"><h1>📍 Grönebach · Winterberg · 620 m</h1><button id="refresh" aria-label="Daten aktualisieren" title="Aktualisieren"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7M21 4v5h-5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
-<div class="ico" id="ico">…</div><div class="big" id="temp">–</div><div id="desc">Lade Daten…</div><small id="feels"></small></header>
+<div class="ico" id="ico">…</div><div class="big" id="temp">–</div><div id="desc">Lade Daten…</div><small id="feels"></small><br><small id="upd" class="mut"></small></header>
 <div id="nowcast"></div>
 <div id="warnings"></div>
-<section class="card"><h2>Aktuell</h2><div id="obs" class="pol"></div><div id="pollen" class="pol"></div><div class="grid" id="now"></div></section>
+<section class="card"><h2>Aktuell</h2><div id="obs" class="pol"></div><div id="pollen" class="pol"></div><small class="sublbl mut">Modellwerte für Grönebach (620 m)</small><div class="grid" id="now"></div></section>
 <section class="card"><h2>Nächste 24 Stunden</h2><div class="scroll" id="hours"></div></section>
 <section class="card"><h2>7 Tage</h2><div id="days"></div></section>
-<section class="card"><h2>Temperatur: Modellvergleich (48 h)</h2><canvas id="cmp" role="img" aria-label="Liniendiagramm: Temperaturverlauf der Modelle ICON-D2, ECMWF und GFS für die nächsten 48 Stunden"></canvas><small>Je näher die Linien beieinander liegen, desto sicherer die Prognose.</small></section>
-<section class="card"><h2>Konsens-Prognose (2 Modelle)</h2><div class="grid" id="consum"></div><canvas id="cons" role="img" aria-label="Liniendiagramm: Konsens-Temperatur mit Unsicherheitsband für die nächsten 48 Stunden" style="margin-top:12px"></canvas><small>Linie = Mittelwert der Modelle, Fläche = Spannweite (Unsicherheit). Je schmaler, desto einiger sind sich die Modelle.</small></section>
-<section class="card"><h2>Temperaturen je Stunde (48 h)</h2><div class="tw"><table id="ttab"></table></div><small>Temperatur in °C und Niederschlag (mm pro Stunde, „–“ = kein Niederschlag) als Konsens, d. h. Mittelwert der Modelle · gefühlte Temperatur und Wind (km/h) aus dem Hauptmodell · der Pfeil zeigt, in welche Richtung der Wind weht.</small></section>
-<section class="card"><h2>Niederschlag (48 h)</h2><canvas id="rain" role="img" aria-label="Balkendiagramm: Niederschlag pro Stunde in den nächsten 48 Stunden"></canvas></section>
+<section class="card"><h2>Konsens-Prognose (2 Modelle)</h2><div class="grid" id="consum"></div><canvas id="cons" role="img" aria-label="Liniendiagramm: Temperaturverlauf der Modelle ICON-D2 und ECMWF sowie ihr Mittelwert für die nächsten 48 Stunden" style="margin-top:12px"></canvas><small>Gelb = DWD ICON-D2, grün = ECMWF, weiß = Mittelwert beider Modelle. Die Fläche dazwischen zeigt die Unsicherheit: Je schmaler, desto einiger sind sich die Modelle. Die helle Linie bei 0 ° markiert die Frostgrenze.</small></section>
+<section class="card"><h2>Temperaturen je Stunde</h2><div class="tw"><table id="ttab"></table></div><button class="btn" id="ttmore" type="button" aria-expanded="false">Weitere 24 Stunden anzeigen</button><small style="display:block;margin-top:8px">Temperatur und Niederschlag (mm pro Stunde, „–“ = kein Niederschlag) als Konsens, d. h. Mittelwert der Modelle · Symbol, gefühlte Temperatur und Wind aus dem Hauptmodell · der Pfeil zeigt, in welche Richtung der Wind weht.</small></section>
+<section class="card"><h2>Niederschlag (48 h)</h2><canvas id="rain" role="img" aria-label="Balkendiagramm: Niederschlag pro Stunde in den nächsten 48 Stunden, getrennt nach Regen, Schneeregen und Schnee"></canvas><small>Mittel aus ICON-D2 und ECMWF · Farbe = Art des Niederschlags laut Hauptmodell (blau Regen, violett Schneeregen, weiß Schnee).</small></section>
 <section class="card"><h2>⛷️ Wintersport &amp; Schnee</h2><div id="wintersum" class="pol"></div><div class="grid" id="snow"></div><small>Modellwerte für Grönebach (620 m), keine Pistenmeldung – Liftbetrieb und Pistenzustand bitte beim Betreiber prüfen. Schneefallgrenze: Höhe, ab der Niederschlag als Schnee fällt.</small></section>
-<section class="card"><h2>Niederschlagsradar</h2><div id="map" role="region" aria-label="Niederschlagsradar-Karte"></div>
+<section class="card"><h2>Niederschlagsradar</h2><div id="rnow"></div><div id="map" role="region" aria-label="Niederschlagsradar-Karte"></div>
+<div class="rleg" aria-hidden="true"><span>schwacher Niederschlag</span><i></i><span>Starkregen / Hagel</span></div>
 <div class="rc"><button id="play" aria-label="Start/Pause">⏸</button><input type="range" id="slider" min="0" max="0" value="0" aria-label="Zeitpunkt"><b id="rtime">–</b></div>
 <small id="rinfo"></small></section>
 <section class="card"><h2>Windrose</h2><div class="rose"><div id="rose"></div><div id="rosetxt"></div></div></section>
@@ -117,8 +139,8 @@ details summary{cursor:pointer;font-weight:600;list-style-position:inside}
 <div id="cams"></div></section>
 
 <section class="card" id="dieselcard"><h2>⛽ Dieselpreise</h2><div id="diesel"></div><small>Preise: Markttransparenzstelle für Kraftstoffe (MTS-K), bereitgestellt von <a href="https://creativecommons.tankerkoenig.de" target="_blank" rel="noopener">Tankerkönig</a> (CC BY 4.0). Die Preise werden höchstens alle 15 Minuten abgefragt und können kurz hinter dem Zapfsäulenpreis zurückliegen.</small></section>
-<section class="card" id="tripcard"><h2>🚗 Ausflugswetter: wohin heute?</h2><div id="trip"></div><small>Bewertet werden Niederschlag, Nebel, Sonne und Temperatur der nächsten 4 Stunden (Modellwerte je Ort). Weitere Strecken werden etwas strenger bewertet. Das ist eine Orientierung – Straßenverhältnisse wie Glätte oder Schnee bitte selbst prüfen.</small></section>
-<p class="mut" id="foot" style="text-align:center">Daten: Open-Meteo (DWD ICON, ECMWF, GFS), Brightsky/DWD, Dieselpreise von Tankerkönig/MTS-K (CC BY 4.0), Radar vom <a href="https://www.dwd.de/copyright" target="_blank" rel="noopener">Deutschen Wetterdienst</a> (Ersatz: RainViewer), Karte © OpenStreetMap, Pollen: CAMS über Open-Meteo, Sonne/Mond berechnet mit SunCalc. Keine amtliche Warnung – maßgeblich ist <a href="https://www.dwd.de">dwd.de</a>.<br><span id="stand"></span> · Version <span id="ver"></span></p>
+<section class="card" id="tripcard"><h2>🚗 Ausflugswetter: wohin heute?</h2><div id="trip"></div><small>Bewertet werden Niederschlag, Nebel, Sonne und Temperatur der nächsten 4 Stunden (Modellwerte je Ort). Weitere Strecken werden etwas strenger bewertet, die Fahrzeiten sind grob geschätzt. Die Karte ist nach Eignung sortiert. Das ist eine Orientierung – Straßenverhältnisse wie Glätte oder Schnee bitte selbst prüfen.</small></section>
+<p class="mut" id="foot" style="text-align:center">Daten: Open-Meteo (DWD ICON-D2, ECMWF), Brightsky/DWD, Dieselpreise von Tankerkönig/MTS-K (CC BY 4.0), Radar vom <a href="https://www.dwd.de/copyright" target="_blank" rel="noopener">Deutschen Wetterdienst</a> (Ersatz: RainViewer), Karte © OpenStreetMap, Pollen: CAMS über Open-Meteo, Sonne/Mond berechnet mit SunCalc. Keine amtliche Warnung – maßgeblich ist <a href="https://www.dwd.de">dwd.de</a>.<br><span id="stand"></span> · Version <span id="ver"></span></p>
 <!-- Hinweis: Wird die App öffentlich genutzt, braucht sie zusätzlich ein Impressum (Name, Anschrift, Kontakt) und eine eigene Datenschutzerklärung. -->
 <section class="card"><details><summary>Datenschutz &amp; externe Dienste</summary><div class="priv">
 <p>Die App hat keinen eigenen Server und nutzt weder Cookies noch Tracking. Im Browser werden nur der letzte Wetterstand (für die Offline-Anzeige) sowie die App-Dateien und Bibliotheken (Service Worker) zwischengespeichert. Dein Gerätestandort wird nicht abgefragt: Alle Wetterdaten gelten für den festen Ort Grönebach.</p>
@@ -139,7 +161,7 @@ details summary{cursor:pointer;font-weight:600;list-style-position:inside}
 <script>
 // ===== EINSTELLUNGEN – hier darfst du ändern =====
 const LAT = 51.2296, LON = 8.5605, HOEHE = 620;
-const VERSION = "2026-12-07.4";
+const VERSION = "2026-12-07.5";
 // Webcams: Beispiel (ohne // davor einfügen): {name:"Kahler Asten", bild:"https://…/bild.jpg", link:"https://…"}
 // "bild" nur eintragen, wenn der Betreiber die Einbindung erlaubt; sonst nur "link" (öffnet die Seite).
 const WEBCAMS = [
@@ -217,6 +239,12 @@ const nowIdx=a=>a.findIndex(x=>bt(x)>=Date.now()-36e5);
 const dir=d=>["N","NO","O","SO","S","SW","W","NW"][Math.round(d/45)%8];
 const r=(x,n=0)=>{if(x==null)return"–";const v=Number(Number(x).toFixed(n));return(Object.is(v,-0)?0:v).toFixed(n).replace(".",",")};
 const hh=t=>t.slice(11,16);
+const dl=t=>["So","Mo","Di","Mi","Do","Fr","Sa"][new Date(t.slice(0,10)+"T12:00").getDay()]+" "+hh(t);
+// Gemeinsame Diagramm-Optionen: Einheit an der y-Achse, Tooltips mit Einheit, optional hervorgehobene Nulllinie (Frostgrenze)
+const axOpt=(unit,zero)=>({interaction:{mode:"index",intersect:false},
+  plugins:{legend:{labels:{color:"#fff"}},tooltip:{filter:i=>i.parsed.y!=null,callbacks:{label:c=>`${c.dataset.label}: ${r(c.parsed.y,1)} ${unit}`}}},
+  scales:{x:{ticks:{color:"#fff",maxTicksLimit:8,maxRotation:0},grid:{display:false}},
+    y:{title:{display:true,text:unit,color:"#fff"},ticks:{color:"#fff"},grid:{color:c=>zero&&c.tick.value===0?"rgba(255,255,255,.8)":"rgba(255,255,255,.15)",lineWidth:c=>zero&&c.tick.value===0?2:1}}}});
 const sky={0:["#1f67b8","#5aa0dc"],1:["#2f72b8","#6aa6dc"],2:["#46698f","#7f9ab5"],3:["#566a7c","#8091a0"],45:["#66727e","#939ca6"],61:["#3e5063","#667b90"],71:["#5c748c","#8ea5ba"],95:["#2d3748","#5a6578"]};
 function theme(code,isDay){
   const k=code>=95?95:(code>=71&&code<=77)||code===85||code===86?71:(code>=51&&code<=67)||(code>=80&&code<=82)?61:code>=45&&code<=48?45:code;
@@ -230,16 +258,16 @@ async function main(){lastRun=Date.now();
   const base=`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&elevation=${HOEHE}&timezone=Europe%2FBerlin&wind_speed_unit=kmh`;
   try{
     const [m,c]=await Promise.all([
-      get(base+"&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,cloud_cover,precipitation,dew_point_2m,is_day&past_hours=3&hourly=sunshine_duration,temperature_2m,apparent_temperature,visibility,pressure_msl,precipitation,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation_probability,weather_code,snow_depth,freezing_level_height,snowfall,snowfall_height&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,sunshine_duration,wind_gusts_10m_max,uv_index_max,sunrise,sunset&forecast_days=7"),
-      get(base+"&hourly=temperature_2m,precipitation&models=icon_d2,ecmwf_ifs025,gfs_seamless&forecast_days=3").catch(()=>null)
+      get(base+"&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,cloud_cover,precipitation,dew_point_2m,is_day&past_hours=3&hourly=sunshine_duration,temperature_2m,apparent_temperature,visibility,pressure_msl,precipitation,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation_probability,weather_code,snow_depth,freezing_level_height,snowfall,snowfall_height&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,sunshine_duration,wind_gusts_10m_max,uv_index_max,sunrise,sunset,precipitation_probability_max&forecast_days=7"),
+      get(base+"&hourly=temperature_2m,precipitation&models=icon_d2,ecmwf_ifs025&forecast_days=3").catch(()=>null)
     ]);
     render(m);chart(m,c);clearTimeout(retryT);
     try{localStorage.setItem("wx",JSON.stringify({m,c,t:Date.now()}))}catch(e2){}
-    $("stand").textContent="Stand: "+new Date().toLocaleTimeString("de-DE",{timeZone:TZ,hour:"2-digit",minute:"2-digit"})+" Uhr";
+    $("upd").textContent="Stand "+hm(Date.now())+" Uhr";$("stand").textContent="Stand: "+new Date().toLocaleTimeString("de-DE",{timeZone:TZ,hour:"2-digit",minute:"2-digit"})+" Uhr";
   }catch(e){
     clearTimeout(retryT);retryT=setTimeout(main,3e4);
     let s=null;try{s=localStorage.getItem("wx")}catch(e2){}
-    if(s){try{const o=JSON.parse(s);render(o.m);chart(o.m,o.c);$("stand").textContent="⚠️ Offline – letzter Stand: "+new Date(o.t).toLocaleString("de-DE",{timeZone:TZ})}catch(e2){$("desc").textContent="Keine Verbindung."}}
+    if(s){try{const o=JSON.parse(s);render(o.m);chart(o.m,o.c);$("upd").textContent="⚠️ Offline – Stand "+hm(o.t)+" Uhr";$("stand").textContent="⚠️ Offline – letzter Stand: "+new Date(o.t).toLocaleString("de-DE",{timeZone:TZ})}catch(e2){$("desc").textContent="Keine Verbindung."}}
     else $("desc").textContent="Daten konnten nicht geladen werden. Bitte später erneut versuchen.";
   }
   warnings();webcams();pollen();trips();observed();diesel();
@@ -260,9 +288,15 @@ function winter(m){
   else if(cm!=null&&cm>=5){ico="⛷️";hl="Schneedecke vorhanden"}
   else if(n24!=null&&n24>=1){ico="🌨️";hl=`Etwas Neuschnee: ca. ${r(n24,1)} cm in 24 Std.`}
   else{ico="🌿";hl="Kaum Schnee"}
-  $("wintersum").innerHTML=`<span class="pi">${ico}</span><div><b>${hl}</b><br><small>Schneehöhe ${cm==null?"–":r(cm)+" cm"} · nächste 24 Std.: ${r(tmin)}° bis ${r(tmax)}° · ${frost} von 24 Std. unter 0 °C</small></div>`;
-  $("snow").innerHTML=[["Schneehöhe",cm==null?"–":r(cm)+" cm"],["Neuschnee 24 h",f1(n24)],["Neuschnee 72 h",f1(n72)],["Schneefallgrenze",sh==null?"–":r(sh)+" m"],
-    ["Frost (24 h)",frost+" Std."],["Temperatur 24 h",r(tmin)+"° / "+r(tmax)+"°"],["Böen max. (24 h)",gust==null?"–":r(gust)+" km/h"],["Sicht min. (24 h)",vmin==null?"–":r(vmin/1000,1)+" km"]]
+  const dlf=t=>new Date(t.slice(0,10)+"T12:00").toLocaleDateString("de-DE",{weekday:"short"})+" "+hh(t)+" Uhr";
+  let out="";
+  if(H.snowfall){
+    const sf=H.snowfall.slice(k,k+168),fi=sf.findIndex(x=>x>=.1),tot=sf.reduce((a,b)=>a+(b||0),0);
+    out+=fi<0?" In den nächsten 7 Tagen kein nennenswerter Schneefall.":(fi===0?" Es schneit gerade":` Nächster Schneefall: ${dlf(H.time[k+fi])}`)+`, bis Ende der Woche ca. ${r(tot,1)} cm.`}
+  const sg=H.snowfall_height?H.snowfall_height.slice(k,k+168).map((v,i)=>({v,i})).filter(o=>o.v!=null&&(H.precipitation?.[k+o.i]||0)>=.1):[];
+  if(sg.length){const mn=sg.reduce((a,b)=>b.v<a.v?b:a);out+=` Tiefste Schneefallgrenze bei Niederschlag: ca. ${r(mn.v)} m (${dlf(H.time[k+mn.i])})${mn.v<=HOEHE?" – dann reicht der Schnee bis Grönebach":""}.`}
+  $("wintersum").innerHTML=`<span class="pi">${ico}</span><div><b>${hl}</b><br><small>Schneehöhe ${cm==null?"–":r(cm)+" cm"} · nächste 24 Std.: ${r(tmin)}° bis ${r(tmax)}° · ${frost} von 24 Std. unter 0 °C</small>${out?`<br><small>Ausblick:${esc(out)}</small>`:""}</div>`;
+  $("snow").innerHTML=[["Schneehöhe",cm==null?"–":r(cm)+" cm"],["Neuschnee 24 h",f1(n24)],["Neuschnee 72 h",f1(n72)],["Neuschnee 7 Tage",f1(sum(168))],["Schneefallgrenze",sh==null?"–":r(sh)+" m"]]
     .map(([a,b])=>`<div><b>${b}</b><span>${a}</span></div>`).join("");
 }
 function render(m){
@@ -280,8 +314,10 @@ function render(m){
   $("now").innerHTML=items.map(([a,b])=>`<div><b>${b}</b><span>${a}</span></div>`).join("");
   $("hours").innerHTML=H.time.slice(k,k+24).map((x,j)=>`<div class="h">${j===0?"Jetzt":hh(x)}<i>${ic(hourCode(H,D,k+j,H.weather_code[k+j]),dayAt(x))}</i><b>${r(H.temperature_2m[k+j])}°</b><br><small>${H.precipitation_probability[k+j]==null?"&nbsp;":r(H.precipitation_probability[k+j])+"%"}</small></div>`).join("");
   const avgW=dt=>{let t=0,n=0;H.time.forEach((x,i)=>{const v=H.wind_speed_10m[i];if(x.startsWith(dt)&&v!=null){t+=v;n++}});return n?t/n:null};
-  $("days").innerHTML='<div class="d dh"><span>Tag</span><span></span><span>Temperatur</span><span>Sonne<br>Std.</span><span>Wind<br>km/h</span><span>Regen<br>mm</span></div>'+D.time.map((x,j)=>{const mn=D.temperature_2m_min[j],mx=D.temperature_2m_max[j];
-    return `<div class="d"><span>${dayLbl(x)}</span><span>${ic(dayCode(D,j))}</span><span>${r(mn)}° / <b>${r(mx)}°</b></span><span>${r(D.sunshine_duration[j]/3600,1)}</span><span>${r(avgW(x))}</span><span>${r(D.precipitation_sum[j],1)}</span></div>`}).join("");
+  const wkMin=Math.min(...D.temperature_2m_min),wkMax=Math.max(...D.temperature_2m_max),rg=Math.max(1,wkMax-wkMin);
+  $("days").innerHTML='<div class="d dh"><span>Tag</span><span></span><span>Temperatur</span><span>Sonne<br>Std.</span><span>Wind<br>km/h</span><span>Nieder-<br>schlag<br>mm · %</span></div>'+D.time.map((x,j)=>{const mn=D.temperature_2m_min[j],mx=D.temperature_2m_max[j],pp=D.precipitation_probability_max?.[j],
+      w=Math.max(8,(mx-mn)/rg*100),l=Math.min((mn-wkMin)/rg*100,100-w);
+    return `<div class="d"><span>${dayLbl(x)}</span><span>${ic(dayCode(D,j))}</span><span class="tr"><span>${r(mn)}°</span><i><b style="left:${l.toFixed(1)}%;width:${w.toFixed(1)}%"></b></i><span><b>${r(mx)}°</b></span></span><span>${r(D.sunshine_duration[j]/3600,1)}</span><span>${r(avgW(x))}</span><span>${r(D.precipitation_sum[j],1)}<br><small class="mut">${pp==null?"&nbsp;":r(pp)+" %"}</small></span></div>`}).join("");
 }
 function rose(m){
   const H=m.hourly,k=nowIdx(H.time),C=110;
@@ -310,33 +346,45 @@ function cons(c,m){
   const ps=sums.length?sums.reduce((p,q)=>p+q,0)/sums.length:null;
   $("consum").innerHTML=[["Temperatur 24 h",ok.length?r(Math.min(...ok))+"° bis "+r(Math.max(...ok))+"°":"–"],["Niederschlag 24 h",ps==null?"–":r(ps,1)+" mm"+(sums.length>1?" ("+r(Math.min(...sums),1)+"–"+r(Math.max(...sums),1)+")":"")],["Modell­übereinstimmung",conf]].map(([a,b])=>`<div><b>${b}</b><span>${a}</span></div>`).join("");
   const f1=v=>v==null?"–":(Object.is(+v.toFixed(1),-0)?0:v).toFixed(1).replace(".",",").replace("-0,0","0,0")+"°";
-  const W=m.hourly,wi={};W.time.forEach((x,j)=>wi[x]=j);
+  const W=m.hourly,D=m.daily,wi={};W.time.forEach((x,j)=>wi[x]=j);
+  const dayAt=t=>{const q=D.time.indexOf(t.slice(0,10));return q>=0&&t>=D.sunrise[q]&&t<D.sunset[q]?1:0};
   const f2=v=>v==null?"–":v<.05?"–":v.toFixed(1).replace(".",",");
+  const arrow=d=>`<svg width="20" height="20" viewBox="0 0 24 24" style="transform:rotate(${d+180}deg);vertical-align:middle" role="img" aria-label="Wind aus ${dir(d)}"><title>Wind aus ${dir(d)} (${r(d)}°)</title><path d="M12 3v18M12 3l-6 7M12 3l6 7" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const extra=t=>{const pv=M.map(x=>H["precipitation_"+x]?.[k+H.time.slice(k).indexOf(t)]).filter(x=>x!=null),p=pv.length?pv.reduce((a,b)=>a+b,0)/pv.length:null,j=wi[t];
     return `<td>${f2(p)}</td><td>${j==null?"–":r(W.wind_speed_10m[j])}</td><td>${j==null?"–":arrow(W.wind_direction_10m[j])}</td>`};
-  const arrow=d=>`<svg width="20" height="20" viewBox="0 0 24 24" style="transform:rotate(${d+180}deg);vertical-align:middle" role="img" aria-label="Wind aus ${dir(d)}"><title>Wind aus ${dir(d)} (${r(d)}°)</title><path d="M12 3v18M12 3l-6 7M12 3l6 7" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   let rows="",last="";
-  for(let i=0;i<48;i++){const t=H.time[k+i];if(!t)break;const dd=t.slice(0,10);
-    if(dd!==last){last=dd;rows+=`<tr class="dy"><td colspan="6">${new Date(t).toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"})}</td></tr>`}
-    rows+=`<tr${i===0?' class="now"':""}><td>${hh(t)}</td><td><b>${f1(mean[i])}</b></td><td>${f1(W.apparent_temperature?.[wi[t]])}</td>${extra(t)}</tr>`}
-  $("ttab").innerHTML='<thead><tr><th>Uhr</th><th>Temp.</th><th>Gefühlt</th><th>mm</th><th>Wind</th><th>Richt.</th></tr></thead><tbody>'+rows+'</tbody>';
-  const o={plugins:{legend:{labels:{color:"#fff",filter:i=>i.datasetIndex>0}}},scales:{x:{ticks:{color:"#fff",maxTicksLimit:8},grid:{display:false}},y:{ticks:{color:"#fff"},grid:{color:"rgba(255,255,255,.15)"}}}};
-  if(window.Chart)ch.push(new Chart($("cons"),{type:"line",data:{labels:H.time.slice(k,k+48).map(hh),datasets:[
-    {label:"min",data:lo,borderWidth:0,pointRadius:0,fill:false},
-    {label:"Unsicherheitsband",data:hi,borderWidth:0,pointRadius:0,fill:"-1",backgroundColor:"rgba(255,255,255,.28)"},
-    {label:"Konsens (Mittel)",data:mean,borderColor:"#fff",borderWidth:3,pointRadius:0,tension:.3}]},options:o}));
+  for(let i=0;i<48;i++){const t=H.time[k+i];if(!t)break;const dd=t.slice(0,10),j=wi[t],xc=i>=24?" x":"";
+    if(dd!==last){last=dd;rows+=`<tr class="dy${xc}"><td colspan="7">${new Date(t).toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"})}</td></tr>`}
+    rows+=`<tr class="${i===0?"now":""}${xc}"><td>${hh(t)}</td><td>${j==null?"":ic(hourCode(W,D,j,W.weather_code[j]),dayAt(t))}</td><td><b>${f1(mean[i])}</b></td><td>${f1(W.apparent_temperature?.[j])}</td>${extra(t)}</tr>`}
+  $("ttab").innerHTML='<thead><tr><th>Uhr</th><th></th><th>Temp.<br>°C</th><th>Gefühlt<br>°C</th><th>Niederschl.<br>mm</th><th>Wind<br>km/h</th><th>Richt.</th></tr></thead><tbody>'+rows+'</tbody>';
+  const lines=M.map(x=>H["temperature_2m_"+x]?H["temperature_2m_"+x].slice(k,k+48):[]);
+  if(window.Chart)ch.push(new Chart($("cons"),{type:"line",data:{labels:H.time.slice(k,k+48).map(dl),datasets:[
+    {label:"DWD ICON-D2",data:lines[0],borderColor:"#ffd166",borderWidth:2,pointRadius:0,tension:.3},
+    {label:"ECMWF",data:lines[1],borderColor:"#06d6a0",borderWidth:2,pointRadius:0,tension:.3,fill:"-1",backgroundColor:"rgba(255,255,255,.22)"},
+    {label:"Konsens (Mittel)",data:mean,borderColor:"#fff",borderWidth:3,pointRadius:0,tension:.3}]},options:axOpt("°C",true)}));
 }
 let ch=[];
 function chart(m,c){
   ch.forEach(x=>x.destroy());ch=[];
   if(c)cons(c,m);else{$("consum").innerHTML='<span class="mut">Modellvergleich gerade nicht verfügbar.</span>';$("ttab").innerHTML=""}
-  const H=c?.hourly||{time:[]},k=nowIdx(H.time),L=H.time.slice(k,k+48).map(hh);
-  const col={icon_d2:"#ffd166",ecmwf_ifs025:"#06d6a0",gfs_seamless:"#ef476f"},nm={icon_d2:"DWD ICON-D2",ecmwf_ifs025:"ECMWF",gfs_seamless:"GFS"};
-  const ds=Object.keys(nm).filter(x=>H["temperature_2m_"+x]).map(x=>({label:nm[x],data:H["temperature_2m_"+x].slice(k,k+48),borderColor:col[x],pointRadius:0,tension:.3,borderWidth:2}));
-  const o={plugins:{legend:{labels:{color:"#fff"}}},scales:{x:{ticks:{color:"#fff",maxTicksLimit:8},grid:{display:false}},y:{ticks:{color:"#fff"},grid:{color:"rgba(255,255,255,.15)"}}}};
-  if(c&&window.Chart)ch.push(new Chart($("cmp"),{type:"line",data:{labels:L,datasets:ds},options:o}));
-  const M=m.hourly,j=nowIdx(M.time);
-  if(window.Chart)ch.push(new Chart($("rain"),{type:"bar",data:{labels:M.time.slice(j,j+48).map(hh),datasets:[{label:"mm/h",data:M.precipitation.slice(j,j+48),backgroundColor:"#7dd3fc"}]},options:{...o,plugins:{legend:{display:false}}}}));
+  rainChart(m,c);
+}
+// Niederschlag: Mittel der beiden Modelle, Farbe nach Art (Anteil Schneefall im Hauptmodell; 1 mm Wasser ≈ 0,7 cm Schnee)
+function rainChart(m,c){
+  if(!window.Chart)return;
+  const mm=m.hourly,wi={};mm.time.forEach((x,j)=>wi[x]=j);
+  let T,P;
+  if(c&&c.hourly){const H=c.hourly,k=nowIdx(H.time),ms=["icon_d2","ecmwf_ifs025"].filter(x=>H["precipitation_"+x]);
+    if(ms.length&&k>=0){T=H.time.slice(k,k+48);P=T.map((t,i)=>{const v=ms.map(x=>H["precipitation_"+x][k+i]).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null})}}
+  if(!T){const j=nowIdx(mm.time);T=mm.time.slice(j,j+48);P=mm.precipitation.slice(j,j+48)}
+  const rain=[],sleet=[],snow=[];
+  T.forEach((t,i)=>{const p=P[i],j=wi[t],sf=j==null?0:(mm.snowfall?.[j]||0);let a=null,b=null,s2=null;
+    if(p!=null&&p>=.05){const sh=Math.min(1,sf/(.7*p));if(sh>=.7)s2=p;else if(sh<=.25)a=p;else b=p}
+    rain.push(a);sleet.push(b);snow.push(s2)});
+  const o=axOpt("mm pro Stunde",false);o.scales.x.stacked=true;o.scales.y.stacked=true;
+  o.plugins.legend.labels.filter=(it,d)=>d.datasets[it.datasetIndex].data.some(v=>v!=null);
+  ch.push(new Chart($("rain"),{type:"bar",data:{labels:T.map(dl),datasets:[
+    {label:"Regen",data:rain,backgroundColor:"#7dd3fc"},{label:"Schneeregen",data:sleet,backgroundColor:"#a5b4fc"},{label:"Schnee",data:snow,backgroundColor:"#ffffff"}]},options:o}));
 }
 let pollenAt=0;
 async function pollen(){
@@ -517,32 +565,46 @@ function assess(cur,H,D){
     icon=fog?45:nowWet&&cc<=3?(snowy?71:61):cc;
   return{t,text,score,icon,day,bad:fog||nowWet||wet>=2};
 }
+let tripS=null,ALERTS=[],warnOpen=false;
 async function trips(){
   const el=$("trip");
   try{
     const a=await get(`https://api.open-meteo.com/v1/forecast?latitude=${CITIES.map(c=>c.lat).join(",")}&longitude=${CITIES.map(c=>c.lon).join(",")}&timezone=Europe%2FBerlin&current=temperature_2m,weather_code,is_day,precipitation&hourly=temperature_2m,precipitation,snowfall,sunshine_duration,weather_code&daily=sunrise,sunset&forecast_days=2`);
     const L=Array.isArray(a)?a:[a],rows=[];
     const h=homeM&&assess(homeM.current,homeM.hourly,homeM.daily);
-    if(h)rows.push({n:"Grönebach",home:true,net:h.score,...h});
-    CITIES.forEach((c,i)=>{const x=L[i]&&assess(L[i].current,L[i].hourly,L[i].daily);if(x)rows.push({n:c.n,net:x.score-c.min/30,...x})});
-    rows.sort((x,y)=>x.n.localeCompare(y.n,"de"));   // alphabetisch, Grönebach eingeordnet
-    const home=rows.find(x=>x.home),cs=rows.filter(x=>!x.home).sort((x,y)=>y.net-x.net),best=cs[0];
-    if(!best)throw 0;
-    let rec,hl;
-    const cmp=x=>`${x.n}: ${r(x.t)} °C, ${x.text}.`;
-    if(!home){rec=["🚗",`Am besten: ${best.n}`,cmp(best)];hl=best}
-    else if(best.net-home.net>=2){
-      const alt=cs[1]&&cs[1].net-home.net>=2?` Auch gut: ${cs[1].n}.`:"";
-      rec=["🚗",`Fahr nach ${best.n}`,`${cmp(best)} In Grönebach dagegen: ${r(home.t)} °C, ${home.text}.${alt}`];hl=best}
-    else if(home.bad){rec=["🤷","Kein klar besseres Ziel",`Auch in der Umgebung ist es nicht deutlich besser. Am ehesten noch ${cmp(best)}`];hl=null}
-    else{rec=["🏡","Bleib in Grönebach","Hier ist es nicht schlechter als in den anderen Städten."];hl=home}
-    // Die Karte bleibt immer ganz am Ende (nach den Dieselpreisen); nur die Überschrift wechselt
-    const card=$("tripcard"),up=!!(home&&home.bad&&best.net-home.net>=2);
-    card.querySelector("h2").textContent=up?"🚗 Hier ist es heute besser":"🚗 Ausflugswetter: wohin heute?";
-    el.innerHTML=`<div class="pol"><span class="pi">${rec[0]}</span><div><b>${esc(rec[1])}</b><br><small>${esc(rec[2])}</small></div></div>`
-      +rows.map(x=>`<div class="c${x===hl?" best":""}">${ic(x.icon,x.day)}<div><b>${x.n}${x.home?" (hier)":""}</b><small>${esc(x.text)}</small></div><span class="t">${r(x.t)}°</span></div>`).join("")
-      +`<small class="mut">Stand ${hm(Date.now())} Uhr</small>`;
+    if(h)rows.push({n:"Grönebach",home:true,min:0,net:h.score,...h});
+    CITIES.forEach((c,i)=>{const x=L[i]&&assess(L[i].current,L[i].hourly,L[i].daily);if(x)rows.push({n:c.n,min:c.min,net:x.score-c.min/30,...x})});
+    tripS=rows;tripRender();
   }catch(e){if(!el.innerHTML)el.innerHTML='<span class="mut">Ausflugswetter derzeit nicht abrufbar.</span>'}
+}
+// Wird nach jedem Abruf der Ausflugsdaten UND der Warnungen aufgerufen (die beiden kommen unabhängig voneinander an)
+function tripRender(){
+  const el=$("trip");if(!tripS||!tripS.length)return;
+  const rows=tripS.slice().sort((x,y)=>y.net-x.net);   // nach Eignung sortiert
+  const home=rows.find(x=>x.home),cs=rows.filter(x=>!x.home),best=cs[0];
+  if(!best)return;
+  let rec,hl;
+  const cmp=x=>`${x.n}: ${r(x.t)} °C, ${x.text}.`;
+  if(!home){rec=["🚗",`Am besten: ${best.n}`,cmp(best)];hl=best}
+  else if(best.net-home.net>=2){
+    const alt=cs[1]&&cs[1].net-home.net>=2?` Auch gut: ${cs[1].n}.`:"";
+    rec=["🚗",`Fahr nach ${best.n}`,`${cmp(best)} In Grönebach dagegen: ${r(home.t)} °C, ${home.text}.${alt}`];hl=best}
+  else if(home.bad){rec=["🤷","Kein klar besseres Ziel",`Auch in der Umgebung ist es nicht deutlich besser. Am ehesten noch ${cmp(best)}`];hl=null}
+  else{rec=["🏡","Bleib in Grönebach","Hier ist es nicht schlechter als in den anderen Städten."];hl=home}
+  // Die Karte bleibt immer ganz am Ende (nach den Dieselpreisen); nur die Überschrift wechselt
+  const card=$("tripcard"),up=!!(home&&home.bad&&best.net-home.net>=2);
+  card.querySelector("h2").textContent=up?"🚗 Hier ist es heute besser":"🚗 Ausflugswetter: wohin heute?";
+  // Aktive oder bald beginnende amtliche Warnungen, die das Fahren betreffen (Glätte, Frost, Schnee, Sturm, Gewitter, Nebel …)
+  const now=Date.now(),act=ALERTS.filter(a=>/glätte|glatteis|gefrierend|frost|schnee|sturm|orkan|böen|gewitter|starkregen|nebel/i.test((a.event_de||"")+" "+(a.headline_de||""))
+    &&(!a.expires||Date.parse(a.expires)>now)&&(!a.onset||Date.parse(a.onset)<now+12*36e5));
+  let wbox="";
+  if(act.length){
+    const names=[...new Set(act.map(x=>warnShort(x.headline_de||x.event_de)))],near=cs.slice().sort((a,b)=>a.min-b.min)[0],
+      far=best.min>45&&near?` Kürzere Ziele wie ${near.n} (ca. ${near.min} Min.) sind dann sicherer.`:"";
+    wbox=`<div class="pol"><span class="pi">⚠️</span><div><b>Amtliche Warnung: ${esc(names.join(" · "))}</b><br><small>Diese Bewertung kennt nur das Wetter, nicht den Straßenzustand. Bei Glätte oder Sturm sind längere Fahrten riskanter.${esc(far)}</small></div></div>`}
+  el.innerHTML=`<div class="pol"><span class="pi">${rec[0]}</span><div><b>${esc(rec[1])}</b><br><small>${esc(rec[2])}</small></div></div>`+wbox
+    +rows.map(x=>`<div class="c${x===hl?" best":""}">${ic(x.icon,x.day)}<div><b>${x.n}${x.home?" (hier)":""}</b><small>${esc(x.text)}${x.min?` · ca. ${x.min} Min. Fahrt`:""}</small></div><span class="t">${r(x.t)}°</span></div>`).join("")
+    +`<small class="mut">Stand ${hm(Date.now())} Uhr</small>`;
 }
 async function nowcast(){
   const el=$("nowcast");
@@ -569,14 +631,27 @@ async function nowcast(){
       else{const m=mn(Math.max(now,T[i]-Q)-now),k=kind(i);ico=ic(k==="Schnee"?71:61);txt=m<=5?`${st(i)} ${k} setzt gleich ein`:`${st(i)} ${k} beginnt in ca. ${fm(m)}`}
     }
     el.innerHTML=`<div class="nc">${ico}<div><b>${txt}</b><br><small>15-Minuten-Prognose · Stand ${hm(now)} Uhr</small></div></div>`;
-  }catch(e){el.innerHTML=""}
+    $("rnow").innerHTML=`<div class="nc">${ico}<div><b>${txt}</b><br><small>Für Grönebach · 15-Minuten-Prognose</small></div></div>`;
+  }catch(e){el.innerHTML="";$("rnow").innerHTML=""}
 }
 const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const SEVN={extreme:3,severe:2,moderate:1};
+const sevCls=x=>({moderate:"mod",severe:"red",extreme:"ext"}[x.severity]||"");
+// "Amtliche WARNUNG vor MARKANTER GLÄTTE" -> "Markanter Glätte"
+const warnShort=h=>{h=String(h||"");const t=h.replace(/^(amtliche|vorab\w*)\s+(unwetter)?warnung\s+vor\s+/i,"");return t===h?h:t.toLowerCase().replace(/(^|[\s\-\/])\S/g,x=>x.toUpperCase())};
 async function warnings(){
   try{
     const a=await get(`https://api.brightsky.dev/alerts?lat=${LAT}&lon=${LON}`);
     const f=t=>t?new Date(t).toLocaleString("de-DE",{timeZone:TZ,weekday:"short",hour:"2-digit",minute:"2-digit"})+" Uhr":"";
-    const al=a.alerts||[];$("warnings").innerHTML=!al.length?`<div class="wok">✓ Keine amtlichen Warnungen · Stand ${hm(Date.now())}</div>`:al.map(x=>`<div class="warn ${{moderate:"mod",severe:"red",extreme:"ext"}[x.severity]||""}"><b>⚠️ ${esc(x.headline_de||x.event_de)}</b>${x.onset||x.expires?`<br><small style="color:inherit">${esc(f(x.onset))}${x.expires?" bis "+esc(f(x.expires)):""}</small>`:""}<br><small style="color:inherit">${esc(x.description_de)}</small></div>`).join("");
+    const al=(a.alerts||[]).slice().sort((x,y)=>(SEVN[y.severity]||0)-(SEVN[x.severity]||0)||Date.parse(x.onset||0)-Date.parse(y.onset||0));
+    const card=x=>`<div class="warn ${sevCls(x)}"><b>⚠️ ${esc(x.headline_de||x.event_de)}</b>${x.onset||x.expires?`<br><small style="color:inherit">${esc(f(x.onset))}${x.expires?" bis "+esc(f(x.expires)):""}</small>`:""}<br><small style="color:inherit">${esc(x.description_de)}</small></div>`;
+    let html;
+    if(!al.length)html=`<div class="wok">✓ Keine amtlichen Warnungen · Stand ${hm(Date.now())}</div>`;
+    else if(al.length===1)html=card(al[0]);
+    else html=`<details class="wgrp"${warnOpen?" open":""}><summary class="warn ${sevCls(al[0])}"><b>⚠️ ${al.length} amtliche Warnungen</b><span class="chev" aria-hidden="true">▾</span><br><small style="color:inherit">${esc([...new Set(al.map(x=>warnShort(x.headline_de||x.event_de)))].join(" · "))}</small></summary>${al.map(card).join("")}</details>`;
+    $("warnings").innerHTML=html;
+    const d=$("warnings").querySelector("details");if(d)d.ontoggle=()=>{warnOpen=d.open};
+    ALERTS=al;tripRender();
   }catch(e){$("warnings").innerHTML='<div class="wok">Warnungen derzeit nicht abrufbar</div>'}
 }
 // foto-webcam.eu: Höhe des iframes = Breite*9/16 + 95 (unter 450 px Bildhöhe + 145), wie vom Betreiber vorgegeben
@@ -590,7 +665,7 @@ function webcams(){
 }
 const tm=d=>d&&!isNaN(d)?d.toLocaleTimeString("de-DE",{timeZone:TZ,hour:"2-digit",minute:"2-digit"}):"–";
 function moonSvg(p){const f=p>.5?1-p:p,k=Math.cos(2*Math.PI*f),rx=(24*Math.abs(k)).toFixed(1);
-  return `<svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true"><circle cx="32" cy="32" r="24" fill="#334155" stroke="#94a3b8"/><path transform="${p>.5?"translate(64 0) scale(-1 1)":""}" d="M32 8A24 24 0 0 1 32 56A${rx} 24 0 0 ${k>0?0:1} 32 8z" fill="#fde68a"/></svg>`}
+  return `<svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true"><circle cx="32" cy="32" r="24" fill="#475569" stroke="#e2e8f0" stroke-width="1.5"/><path transform="${p>.5?"translate(64 0) scale(-1 1)":""}" d="M32 8A24 24 0 0 1 32 56A${rx} 24 0 0 ${k>0?0:1} 32 8z" fill="#fde68a"/></svg>`}
 function sunmoon(){
   if(!window.SunCalc){$("sun").innerHTML="<span class='mut'>Sonnen- und Mondzeiten nicht verfügbar.</span>";return}
   const now=new Date(),t=SunCalc.getTimes(now,LAT,LON),mt=SunCalc.getMoonTimes(now,LAT,LON),mi=SunCalc.getMoonIllumination(now),p=mi.phase;
@@ -598,20 +673,21 @@ function sunmoon(){
   const nm=p<.03||p>.97?"Neumond":p<.22?"Zunehmende Sichel":p<.28?"Erstes Viertel":p<.47?"Zunehmender Mond":p<.53?"Vollmond":p<.72?"Abnehmender Mond":p<.78?"Letztes Viertel":"Abnehmende Sichel";
   const it=[["🌅 Sonnenaufgang",tm(t.sunrise)],["🌇 Sonnenuntergang",tm(t.sunset)],["Tageslänge",L],["Sonnenhöchststand",tm(t.solarNoon)],["Mondaufgang",mt.alwaysUp?"geht nicht unter":tm(mt.rise)],["Monduntergang",mt.alwaysDown?"geht nicht auf":tm(mt.set)]];
   $("sun").innerHTML=it.map(([a,b])=>`<div><b>${b}</b><span>${a}</span></div>`).join("");
-  $("moon").innerHTML=moonSvg(p)+`<div><b>${nm}</b><br><span class="mut">${Math.round(mi.fraction*100)} % beleuchtet</span></div>`;
+  const syn=29.53,fd=d=>{const n=Math.round(d);return n<=0?"heute":n===1?"morgen":`in ${n} Tagen`};
+  $("moon").innerHTML=moonSvg(p)+`<div><b>${nm}</b><br><span class="mut">${Math.round(mi.fraction*100)} % beleuchtet</span><br><span class="mut">Neumond ${fd(((1-p)%1)*syn)} · Vollmond ${fd(((.5-p+1)%1)*syn)}</span></div>`;
 }
 let dwdKey="",rvKey="",map,layers=[],fi=0,timer,playing=!matchMedia("(prefers-reduced-motion: reduce)").matches;
 const DWD="https://maps.dwd.de/geoserver/dwd/wms",DL="dwd:Radar_wn-product_1x1km_ger";
 function show(i){fi=i;layers.forEach((l,j)=>l.setOpacity(j===i?.8:0));$("slider").value=i;$("rtime").textContent=layers[i]?layers[i].t:"–"}
-function initMap(){if(map)return;map=L.map("map",{scrollWheelZoom:false}).setView([LAT,LON],8);
+function initMap(){if(map)return;map=L.map("map",{scrollWheelZoom:false}).setView([LAT,LON],9);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:12,attribution:"© OpenStreetMap",className:"basemap"}).addTo(map);
-  L.circleMarker([LAT,LON],{radius:6,color:"#fff",weight:2,fillColor:"#e53e3e",fillOpacity:1}).addTo(map).bindTooltip("Grönebach");
+  L.circleMarker([LAT,LON],{radius:6,color:"#fff",weight:2,fillColor:"#e53e3e",fillOpacity:1}).addTo(map).bindTooltip("Grönebach",{permanent:true,direction:"right",offset:[8,0],className:"gtip"});
   const Home=L.Control.extend({options:{position:"topleft"},onAdd(){
     const d=L.DomUtil.create("div","leaflet-bar mapctr"),b=L.DomUtil.create("a","",d);
     b.href="#";b.setAttribute("role","button");b.title="Auf Grönebach zentrieren";b.setAttribute("aria-label","Karte auf Grönebach zentrieren");
     b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="6.5" fill="none" stroke="#333" stroke-width="2"/><circle cx="12" cy="12" r="1.8" fill="#333"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="#333" stroke-width="2" stroke-linecap="round"/></svg>';
     L.DomEvent.disableClickPropagation(d);
-    L.DomEvent.on(b,"click",e=>{L.DomEvent.preventDefault(e);map.setView([LAT,LON],8,{animate:!matchMedia("(prefers-reduced-motion: reduce)").matches})});
+    L.DomEvent.on(b,"click",e=>{L.DomEvent.preventDefault(e);map.setView([LAT,LON],9,{animate:!matchMedia("(prefers-reduced-motion: reduce)").matches})});
     return d}});
   new Home().addTo(map)}
 function go(arr,start){layers.forEach(l=>map.removeLayer(l));layers=arr;$("slider").max=arr.length-1;show(start);
@@ -638,6 +714,7 @@ async function radar(){
   try{await radarDWD()}catch(e){try{await radarRV()}catch(e2){$("rtime").textContent="Radar nicht erreichbar"}}
 }
 $("slider").oninput=e=>{playing=false;$("play").textContent="▶";show(+e.target.value)};
+$("ttmore").onclick=()=>{const a=$("ttab").classList.toggle("all");$("ttmore").textContent=a?"Nur die nächsten 24 Stunden":"Weitere 24 Stunden anzeigen";$("ttmore").setAttribute("aria-expanded",a)};
 $("play").onclick=()=>{playing=!playing;$("play").textContent=playing?"⏸":"▶"};
 let lastRun=0,retryT;
 $("ver").textContent=VERSION;
