@@ -138,7 +138,7 @@ details summary{cursor:pointer;font-weight:600;list-style-position:inside}
 <script>
 // ===== EINSTELLUNGEN – hier darfst du ändern =====
 const LAT = 51.2296, LON = 8.5605, HOEHE = 620;
-const VERSION = "2026-12-06.4";
+const VERSION = "2026-12-07.1";
 // Webcams: Beispiel (ohne // davor einfügen): {name:"Kahler Asten", bild:"https://…/bild.jpg", link:"https://…"}
 // "bild" nur eintragen, wenn der Betreiber die Einbindung erlaubt; sonst nur "link" (öffnet die Seite).
 const WEBCAMS = [
@@ -412,7 +412,8 @@ const TANKS=[
   {n:"Jet Tankstelle Winterberg",q:"WIN",place:/winterberg/i,find:/\bjet\b/i},
   {n:"Calpam Tankstelle Medebach",q:"MED",place:/medebach/i,find:/calpam/i}];
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
-let dieselAt=0;
+let dieselAt=0,tkTimer;
+const TK_LOCK=60e3;   // Sperre: Tankerkönig erlaubt höchstens einen Abruf pro Minute (gilt auch nach Neuladen der Seite)
 const eur=v=>v.toFixed(3).replace(".",",")+" €";
 function tkSetup(el,msg){
   el.dataset.ok="";
@@ -425,7 +426,16 @@ async function diesel(force){
   const el=$("diesel"),key=tkFixed?tankerkoenig_api_key:ls.get("tkKey");
   if(!key){tkSetup(el);return}
   if(!force&&Date.now()-dieselAt<15*6e4&&el.dataset.ok)return;
+  // Abruf-Sperre: höchstens einmal pro Minute. Der Zeitpunkt steht im localStorage und überlebt ein Neuladen.
+  const wait=TK_LOCK-(Date.now()-(+ls.get("tkLast")||0));
+  if(wait>0){
+    const m=$("tkmsg");
+    if(m)m.textContent=`Abruf-Sperre: nächster Abruf in ${Math.ceil(wait/1e3)} s …`;
+    else if(!el.dataset.ok)el.innerHTML=`<span class="mut">Abruf-Sperre (max. 1× pro Minute): Preise werden in ${Math.ceil(wait/1e3)} s geladen …</span>`;
+    clearTimeout(tkTimer);tkTimer=setTimeout(()=>diesel(force),wait+300);   // automatisch nachholen
+    return}
   const call=async path=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12e3);
+    ls.set("tkLast",String(Date.now()));
     try{const res=await fetch(TK+path+"&apikey="+key,{signal:c.signal}),j=await res.json();if(!j.ok)throw new Error(j.message||"Tankerkönig-Fehler");return j}finally{clearTimeout(t)}};
   try{
     let map={};try{map=JSON.parse(ls.get("tkMap")||"{}")}catch(e){}
