@@ -73,7 +73,7 @@ a{color:#fff}small,.mut{color:var(--mut);font-size:.8rem}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .mapctr a{display:flex!important;align-items:center;justify-content:center}
 .pol:empty{display:none}
-.obsrow{margin-top:6px}.obsrow:first-of-type{margin-top:4px}
+.obsg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px 12px;margin:8px 0 4px}.obsg b{font-size:1rem;font-weight:500}.obsrow{margin-top:6px}.obsrow:first-of-type{margin-top:4px}
 #diesel .fr{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 8px;border-top:1px solid rgba(255,255,255,.18)}
 #diesel .fr small{display:block;line-height:1.35}
 #diesel .fr .t{font-size:1.25rem;font-weight:500;font-variant-numeric:tabular-nums}
@@ -102,7 +102,7 @@ details summary{cursor:pointer;font-weight:600;list-style-position:inside}
 <section class="card"><h2>Nächste 24 Stunden</h2><div class="scroll" id="hours"></div></section>
 <section class="card"><h2>7 Tage</h2><div id="days"></div></section>
 <section class="card"><h2>Temperatur: Modellvergleich (48 h)</h2><canvas id="cmp" role="img" aria-label="Liniendiagramm: Temperaturverlauf der Modelle ICON-D2, ECMWF und GFS für die nächsten 48 Stunden"></canvas><small>Je näher die Linien beieinander liegen, desto sicherer die Prognose.</small></section>
-<section class="card"><h2>Konsens-Prognose (3 Modelle)</h2><div class="grid" id="consum"></div><canvas id="cons" role="img" aria-label="Liniendiagramm: Konsens-Temperatur mit Unsicherheitsband für die nächsten 48 Stunden" style="margin-top:12px"></canvas><small>Linie = Mittelwert der Modelle, Fläche = Spannweite (Unsicherheit). Je schmaler, desto einiger sind sich die Modelle.</small></section>
+<section class="card"><h2>Konsens-Prognose (2 Modelle)</h2><div class="grid" id="consum"></div><canvas id="cons" role="img" aria-label="Liniendiagramm: Konsens-Temperatur mit Unsicherheitsband für die nächsten 48 Stunden" style="margin-top:12px"></canvas><small>Linie = Mittelwert der Modelle, Fläche = Spannweite (Unsicherheit). Je schmaler, desto einiger sind sich die Modelle.</small></section>
 <section class="card"><h2>Temperaturen je Stunde (48 h)</h2><div class="tw"><table id="ttab"></table></div><small>Temperatur in °C und Niederschlag (mm pro Stunde, „–“ = kein Niederschlag) als Konsens, d. h. Mittelwert der Modelle · gefühlte Temperatur und Wind (km/h) aus dem Hauptmodell · der Pfeil zeigt, in welche Richtung der Wind weht.</small></section>
 <section class="card"><h2>Niederschlag (48 h)</h2><canvas id="rain" role="img" aria-label="Balkendiagramm: Niederschlag pro Stunde in den nächsten 48 Stunden"></canvas></section>
 <section class="card"><h2>⛷️ Wintersport &amp; Schnee</h2><div id="wintersum" class="pol"></div><div class="grid" id="snow"></div><small>Modellwerte für Grönebach (620 m), keine Pistenmeldung – Liftbetrieb und Pistenzustand bitte beim Betreiber prüfen. Schneefallgrenze: Höhe, ab der Niederschlag als Schnee fällt.</small></section>
@@ -115,8 +115,9 @@ details summary{cursor:pointer;font-weight:600;list-style-position:inside}
 <div id="panomax"><script type="text/javascript" src="https://static.panomax.com/front/thumbnail/js/pmaxthumbnail.js"></script>
 <script type="text/javascript">if(window.PmaxThumbnail){PmaxThumbnail.place({"instance":4055334});}</script></div>
 <div id="cams"></div></section>
-<section class="card" id="tripcard"><h2>🚗 Ausflugswetter: wohin heute?</h2><div id="trip"></div><small>Bewertet werden Niederschlag, Nebel, Sonne und Temperatur der nächsten 4 Stunden (Modellwerte je Ort). Weitere Strecken werden etwas strenger bewertet. Das ist eine Orientierung – Straßenverhältnisse wie Glätte oder Schnee bitte selbst prüfen.</small></section>
+
 <section class="card" id="dieselcard"><h2>⛽ Dieselpreise</h2><div id="diesel"></div><small>Preise: Markttransparenzstelle für Kraftstoffe (MTS-K), bereitgestellt von <a href="https://creativecommons.tankerkoenig.de" target="_blank" rel="noopener">Tankerkönig</a> (CC BY 4.0). Die Preise werden höchstens alle 15 Minuten abgefragt und können kurz hinter dem Zapfsäulenpreis zurückliegen.</small></section>
+<section class="card" id="tripcard"><h2>🚗 Ausflugswetter: wohin heute?</h2><div id="trip"></div><small>Bewertet werden Niederschlag, Nebel, Sonne und Temperatur der nächsten 4 Stunden (Modellwerte je Ort). Weitere Strecken werden etwas strenger bewertet. Das ist eine Orientierung – Straßenverhältnisse wie Glätte oder Schnee bitte selbst prüfen.</small></section>
 <p class="mut" id="foot" style="text-align:center">Daten: Open-Meteo (DWD ICON, ECMWF, GFS), Brightsky/DWD, Dieselpreise von Tankerkönig/MTS-K (CC BY 4.0), Radar vom <a href="https://www.dwd.de/copyright" target="_blank" rel="noopener">Deutschen Wetterdienst</a> (Ersatz: RainViewer), Karte © OpenStreetMap, Pollen: CAMS über Open-Meteo, Sonne/Mond berechnet mit SunCalc. Keine amtliche Warnung – maßgeblich ist <a href="https://www.dwd.de">dwd.de</a>.<br><span id="stand"></span> · Version <span id="ver"></span></p>
 <!-- Hinweis: Wird die App öffentlich genutzt, braucht sie zusätzlich ein Impressum (Name, Anschrift, Kontakt) und eine eigene Datenschutzerklärung. -->
 <section class="card"><details><summary>Datenschutz &amp; externe Dienste</summary><div class="priv">
@@ -138,7 +139,7 @@ details summary{cursor:pointer;font-weight:600;list-style-position:inside}
 <script>
 // ===== EINSTELLUNGEN – hier darfst du ändern =====
 const LAT = 51.2296, LON = 8.5605, HOEHE = 620;
-const VERSION = "2026-12-07.1";
+const VERSION = "2026-12-07.4";
 // Webcams: Beispiel (ohne // davor einfügen): {name:"Kahler Asten", bild:"https://…/bild.jpg", link:"https://…"}
 // "bild" nur eintragen, wenn der Betreiber die Einbindung erlaubt; sonst nur "link" (öffnet die Seite).
 const WEBCAMS = [
@@ -299,7 +300,7 @@ function rose(m){
   $("rosetxt").innerHTML=`<b style="font-size:1.3rem">Wind aus ${dir(cur)} (${r(cur)}°)</b><br><span class="mut">aktuell ${r(m.current.wind_speed_10m)} km/h</span><br><br>Nächste 24 h:<br>Hauptrichtung <b>${dir(top*45)}</b><br>Ø ${r(avgAll)} km/h · Böen bis ${r(gmax)} km/h<br><small>Die Keile zeigen, aus welcher Richtung der Wind in den nächsten 24 h wie oft weht (Länge) und wie stark (Farbe: blau schwach, rot stark). Der weiße Strich zeigt die aktuelle Richtung.</small>`;
 }
 function cons(c,m){
-  const H=c.hourly,k=nowIdx(H.time),M=["icon_d2","ecmwf_ifs025","gfs_seamless"];
+  const H=c.hourly,k=nowIdx(H.time),M=["icon_d2","ecmwf_ifs025"];   // Konsens nur aus ICON-D2 und ECMWF (GFS bewusst nicht enthalten)
   const mean=[],lo=[],hi=[],spread=[];
   for(let i=0;i<48;i++){const v=M.map(x=>H["temperature_2m_"+x]?.[k+i]).filter(x=>x!=null);
     if(!v.length){mean.push(null);lo.push(null);hi.push(null);continue}
@@ -350,47 +351,53 @@ async function pollen(){
     el.innerHTML=`<span class="pi">🌾</span><div><b style="color:${col}">Gräserpollen: ${txt}</b><br><small>${(cur||0)>=1?`aktuell ${r(cur)} Pollen/m³ · höchster Wert in 24 h: ${r(mx)}`:mx>=1?`höchster Wert in den nächsten 24 h: ${r(mx)} Pollen/m³`:"Derzeit außerhalb der Gräser-Saison (meist Mai bis August)."}</small></div>`;
   }catch(e){el.style.display="none"}
 }
-// ===== Gemessene Werte der DWD-Stationen Willingen und Winterberg (Gegenprobe zum Modell) =====
-// Die Station wird per Namen in der Umgebung gesucht (Bright Sky "sources") und dann einzeln abgefragt.
-// Gibt es sie nicht oder liefert sie nichts Aktuelles, wird sie weggelassen. Für Winterberg gilt auch die DWD-Station Kahler Asten.
-const OBS=[
-  {label:"Willingen",lat:51.2915,lon:8.5981,max:4000,rx:/willingen/i},
-  {label:"Winterberg",lat:51.1932,lon:8.5323,max:12000,rx:/winterberg|kahler asten/i}];
-const obsSrc={};
-const stName=n=>(n||"").replace(/[\s\-\/(]*hochsauerl\w*\.?\)?/i,"").trim().toLowerCase().replace(/(^|[\s\-\/])\S/g,x=>x.toUpperCase());
-async function obsStation(o){
-  let s=obsSrc[o.label];
-  if(s&&s.none&&Date.now()-s.none<216e5)return null;   // laut Suche nicht vorhanden: 6 Std. nicht erneut suchen
-  if(!s||s.none){
-    const a=await get(`https://api.brightsky.dev/current_weather?lat=${o.lat}&lon=${o.lon}&max_dist=${o.max}`),src=(a.sources||[]).find(x=>o.rx.test(x.station_name||""));
-    if(!src){obsSrc[o.label]={none:Date.now()};return null}
-    s=obsSrc[o.label]={lat:src.lat,lon:src.lon,name:src.station_name,height:src.height};
+// ===== Gemessene Werte der DWD-Station Kahler Asten (Gegenprobe zum Modell) =====
+// Es wird nur diese eine Station angezeigt, dafür mit allen Werten, die Bright Sky (DWD) gerade liefert.
+// Die Station wird einmal per Namen in der Umgebung gesucht (Bright Sky "sources") und dann einzeln abgefragt.
+const OBS={label:"Kahler Asten",lat:51.18,lon:8.49,max:6000,rx:/kahler asten/i};
+let obsS=null;
+async function obsStation(){
+  if(obsS&&obsS.none&&Date.now()-obsS.none<216e5)return null;   // laut Suche nicht vorhanden: 6 Std. nicht erneut suchen
+  if(!obsS||obsS.none){
+    const a=await get(`https://api.brightsky.dev/current_weather?lat=${OBS.lat}&lon=${OBS.lon}&max_dist=${OBS.max}`),src=(a.sources||[]).find(x=>OBS.rx.test(x.station_name||""));
+    if(!src){obsS={none:Date.now()};return null}
+    obsS={lat:src.lat,lon:src.lon,name:src.station_name,height:src.height};
   }
-  const b=await get(`https://api.brightsky.dev/current_weather?lat=${s.lat}&lon=${s.lon}&max_dist=1500`);   // nur diese Station
-  return b.weather?{w:b.weather,s}:null;
+  const b=await get(`https://api.brightsky.dev/current_weather?lat=${obsS.lat}&lon=${obsS.lon}&max_dist=1500`);   // nur diese Station
+  return b.weather?{w:b.weather,s:obsS}:null;
 }
 async function observed(){
   const el=$("obs");
   try{
-    const res=(await Promise.all(OBS.map(o=>obsStation(o).catch(()=>null)))).filter(Boolean),rows=[],seen=new Set(),
+    const res=await obsStation().catch(()=>null);if(!res){el.innerHTML="";return}
+    const {w,s}=res,ts=Date.parse(w.timestamp);
+    if(!(Date.now()-ts<90*6e4)){el.innerHTML="";return}
+    const pick=(...k)=>{for(const x of k)if(w[x]!=null)return x;return null},
       elev=window.SunCalc?SunCalc.getPosition(new Date(),LAT,LON).altitude*180/Math.PI:null,   // bei tiefer Sonne löst der Sensor oft nicht aus
-      sky=c=>c==null?null:c<20?"klar":c<50?"heiter":c<85?"wolkig":"bedeckt";
-    for(const {w,s} of res){
-      const ts=Date.parse(w.timestamp),nm=stName(s.name);
-      if(!(Date.now()-ts<90*6e4)||seen.has(nm))continue;seen.add(nm);
-      const cond={fog:"Nebel",rain:"Regen",sleet:"Schneeregen",snow:"Schneefall",hail:"Hagel",thunderstorm:"Gewitter"}[w.condition],
-        sun=w.sunshine_60??w.sunshine,sunOk=sun!=null&&elev!=null&&elev>=8,pr=w.precipitation_60??w.precipitation_30??null,
-        parts=[w.temperature!=null?r(w.temperature,1)+" °C":null,cond||sky(w.cloud_cover),sunOk?`Sonne ${r(sun)} von 60 Min.`:null,
-          pr==null?null:pr>=.1&&!cond?`${r(pr,1)} mm Niederschlag (60 Min.)`:pr<.1&&!cond?"trocken":null,
-          w.visibility!=null&&w.visibility<2000?`Sicht ${r(w.visibility/1000,1)} km`:null].filter(Boolean);
-      if(parts.length)rows.push({nm,h:s.height,t:hm(ts),txt:parts.join(" · "),sunOk,sun});
-    }
-    if(!rows.length){el.innerHTML="";return}
-    const m=rows.find(x=>x.sunOk);let hint="";
-    if(m&&curSky!=null&&((m.sun>=45&&curSky>=2&&curSky<=3)||(m.sun<=10&&curSky===0)))hint=`Das Modell sieht es anders (Kopfzeile: ${$("desc").textContent}).`;
-    el.innerHTML=`<span class="pi">📡</span><div><b>Gemessen vom DWD</b>`+rows.map(x=>`<div class="obsrow"><b>${esc(x.nm)}</b> <small>${x.h!=null?r(x.h)+" m · ":""}${x.t} Uhr</small><br>${esc(x.txt)}</div>`).join("")+(hint?`<small>${esc(hint)}</small>`:"")+`</div>`;
+      sky=c=>c==null?null:c<20?"klar":c<50?"heiter":c<85?"wolkig":"bedeckt",
+      cond={fog:"Nebel",rain:"Regen",sleet:"Schneeregen",snow:"Schneefall",hail:"Hagel",thunderstorm:"Gewitter",dry:"trocken"}[w.condition],
+      it=[],add=(l,v)=>{if(v!=null&&v!=="")it.push([l,v])};
+    add("Temperatur",w.temperature!=null?r(w.temperature,1)+" °C":null);
+    add("Taupunkt",w.dew_point!=null?r(w.dew_point,1)+" °C":null);
+    add("Luftfeuchte",w.relative_humidity!=null?r(w.relative_humidity)+" %":null);
+    add("Luftdruck (Meereshöhe)",w.pressure_msl!=null?r(w.pressure_msl,1)+" hPa":null);
+    const ws=pick("wind_speed_10","wind_speed_30","wind_speed_60");
+    if(ws){const sfx=ws.split("_")[2],d=w["wind_direction_"+sfx];add(`Wind (${sfx} Min.)`,`${r(w[ws])} km/h${d!=null?" aus "+dir(d):""}`)}
+    const gs=pick("wind_gust_speed_10","wind_gust_speed_30","wind_gust_speed_60");
+    if(gs){const sfx=gs.split("_")[3],d=w["wind_gust_direction_"+sfx];add(`Böen (${sfx} Min.)`,`${r(w[gs])} km/h${d!=null?" aus "+dir(d):""}`)}
+    add("Bewölkung",w.cloud_cover!=null?`${r(w.cloud_cover)} % (${sky(w.cloud_cover)})`:null);
+    add("Wetter",cond&&cond!=="trocken"?cond:null);
+    [10,30,60].forEach(m=>{const v=w["precipitation_"+m];if(v!=null)add(`Niederschlag (${m} Min.)`,`${r(v,1)} mm`)});
+    [30,60].forEach(m=>{const v=w["sunshine_"+m];if(v!=null)add(`Sonnenschein (${m} Min.)`,`${r(v)} von ${m} Min.`)});
+    add("Sicht",w.visibility!=null?(w.visibility>=1000?r(w.visibility/1000,1)+" km":r(w.visibility)+" m"):null);
+    if(!it.length){el.innerHTML="";return}
+    const sun=w.sunshine_60??w.sunshine_30,sunOk=sun!=null&&elev!=null&&elev>=8,sm=w.sunshine_60!=null?60:30;let hint="";
+    if(sunOk&&curSky!=null&&((sun>=.75*sm&&curSky>=2&&curSky<=3)||(sun<=.17*sm&&curSky===0)))hint=`Das Modell sieht es anders (Kopfzeile: ${$("desc").textContent}).`;
+    el.innerHTML=`<span class="pi">📡</span><div style="flex:1;min-width:0"><b>Gemessen vom DWD</b><div class="obsrow"><b>${esc(stName(s.name))}</b> <small>${s.height!=null?r(s.height)+" m · ":""}${hm(ts)} Uhr</small></div><div class="obsg">`
+      +it.map(([l,v])=>`<div><small>${esc(l)}</small><br><b>${esc(String(v))}</b></div>`).join("")+`</div>`+(hint?`<small>${esc(hint)}</small>`:"")+`</div>`;
   }catch(e){}
 }
+const stName=n=>(n||"").replace(/[\s\-\/(]*hochsauerl\w*\.?\)?/i,"").trim().toLowerCase().replace(/(^|[\s\-\/])\S/g,x=>x.toUpperCase());
 // ===== Dieselpreise (Tankerkönig / MTS-K, CC BY 4.0) =====
 // Es wird ein kostenloser, persönlicher API-Schlüssel von https://creativecommons.tankerkoenig.de gebraucht (Eingabe in der Karte,
 // gespeichert nur im Browser). Die Tankstellen werden einmal per Ort und Name/Straße gesucht und ihre IDs gemerkt.
@@ -529,11 +536,9 @@ async function trips(){
       rec=["🚗",`Fahr nach ${best.n}`,`${cmp(best)} In Grönebach dagegen: ${r(home.t)} °C, ${home.text}.${alt}`];hl=best}
     else if(home.bad){rec=["🤷","Kein klar besseres Ziel",`Auch in der Umgebung ist es nicht deutlich besser. Am ehesten noch ${cmp(best)}`];hl=null}
     else{rec=["🏡","Bleib in Grönebach","Hier ist es nicht schlechter als in den anderen Städten."];hl=home}
-    // Bei klar besserem Wetter anderswo und schlechtem Wetter hier: Karte direkt unter die Kopfzeile holen, sonst ganz ans Ende
+    // Die Karte bleibt immer ganz am Ende (nach den Dieselpreisen); nur die Überschrift wechselt
     const card=$("tripcard"),up=!!(home&&home.bad&&best.net-home.net>=2);
     card.querySelector("h2").textContent=up?"🚗 Hier ist es heute besser":"🚗 Ausflugswetter: wohin heute?";
-    if(up){if(card.previousElementSibling!==$("warnings"))$("warnings").after(card)}
-    else if(card.nextElementSibling!==$("dieselcard"))$("dieselcard").before(card);
     el.innerHTML=`<div class="pol"><span class="pi">${rec[0]}</span><div><b>${esc(rec[1])}</b><br><small>${esc(rec[2])}</small></div></div>`
       +rows.map(x=>`<div class="c${x===hl?" best":""}">${ic(x.icon,x.day)}<div><b>${x.n}${x.home?" (hier)":""}</b><small>${esc(x.text)}</small></div><span class="t">${r(x.t)}°</span></div>`).join("")
       +`<small class="mut">Stand ${hm(Date.now())} Uhr</small>`;
