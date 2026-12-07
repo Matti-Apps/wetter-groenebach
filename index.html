@@ -138,7 +138,7 @@ button.btn{border:0;color:#fff;font:inherit;font-weight:600;cursor:pointer}
 <div id="cams"></div></section>
 
 <section class="card" id="dieselcard"><h2>⛽ Dieselpreise</h2><div id="diesel"></div><small>Preise: Markttransparenzstelle für Kraftstoffe (MTS-K), bereitgestellt von <a href="https://creativecommons.tankerkoenig.de" target="_blank" rel="noopener">Tankerkönig</a> (CC BY 4.0). Die Preise werden höchstens alle 15 Minuten abgefragt und können kurz hinter dem Zapfsäulenpreis zurückliegen.</small></section>
-<section class="card" id="tripcard"><h2>🚗 Ausflugswetter: wohin heute?</h2><div id="trip"></div><small>Bewertet werden Niederschlag, Nebel, Sonne und Temperatur der nächsten 4 Stunden (Modellwerte je Ort). Weitere Strecken werden etwas strenger bewertet, die Fahrzeiten sind grob geschätzt. Die Karte ist nach Eignung sortiert. Das ist eine Orientierung – Straßenverhältnisse wie Glätte oder Schnee bitte selbst prüfen.</small></section>
+<section class="card" id="tripcard"><h2>🚗 Ausflugswetter: wohin heute?</h2><div id="trip"></div><small>Bewertet werden Niederschlag, Nebel, Sonne und Temperatur der nächsten 4 Stunden (Modellwerte je Ort). Weitere Strecken werden etwas strenger bewertet, die Fahrzeiten sind Näherungswerte. Die Karte ist nach Eignung sortiert. Das ist eine Orientierung – Straßenverhältnisse wie Glätte oder Schnee bitte selbst prüfen.</small></section>
 <p class="mut" id="foot" style="text-align:center">Daten: Open-Meteo (DWD ICON-D2, ECMWF), Brightsky/DWD, Dieselpreise von Tankerkönig/MTS-K (CC BY 4.0), Radar vom <a href="https://www.dwd.de/copyright" target="_blank" rel="noopener">Deutschen Wetterdienst</a> (Ersatz: RainViewer), Karte © OpenStreetMap, Pollen: CAMS über Open-Meteo, Sonne/Mond berechnet mit SunCalc. Keine amtliche Warnung – maßgeblich ist <a href="https://www.dwd.de">dwd.de</a>.<br><span id="stand"></span> · Version <span id="ver"></span></p>
 <!-- Hinweis: Wird die App öffentlich genutzt, braucht sie zusätzlich ein Impressum (Name, Anschrift, Kontakt) und eine eigene Datenschutzerklärung. -->
 <section class="card"><details><summary>Datenschutz &amp; externe Dienste</summary><div class="priv">
@@ -160,7 +160,7 @@ button.btn{border:0;color:#fff;font:inherit;font-weight:600;cursor:pointer}
 <script>
 // ===== EINSTELLUNGEN – hier darfst du ändern =====
 const LAT = 51.2296, LON = 8.5605, HOEHE = 620;
-const VERSION = "2026-12-07.6";
+const VERSION = "2026-12-07.7";
 // Webcams: Beispiel (ohne // davor einfügen): {name:"Kahler Asten", bild:"https://…/bild.jpg", link:"https://…"}
 // "bild" nur eintragen, wenn der Betreiber die Einbindung erlaubt; sonst nur "link" (öffnet die Seite).
 const WEBCAMS = [
@@ -525,15 +525,15 @@ async function diesel(force){
   }
 }
 // ===== Ausflugswetter: Grönebach im Vergleich zur Umgebung =====
-// min = grobe Fahrzeit ab Grönebach in Minuten (Schätzung, nur zur Gewichtung der Empfehlung – gern anpassen)
+// min = Fahrzeit ab Grönebach in Minuten (fließt in die Bewertung ein: je 30 Min. Fahrt ein Punkt Abzug)
 const CITIES=[
-  {n:"Olsberg",lat:51.3547,lon:8.4916,min:25},
-  {n:"Lippstadt",lat:51.6738,lon:8.3448,min:75},
-  {n:"Paderborn",lat:51.7189,lon:8.7544,min:80},
-  {n:"Soest",lat:51.5714,lon:8.1060,min:70},
-  {n:"Dortmund",lat:51.5136,lon:7.4653,min:95},
-  {n:"Kassel",lat:51.3127,lon:9.4797,min:90},
-  {n:"Korbach",lat:51.2740,lon:8.8735,min:55}
+  {n:"Olsberg",lat:51.3547,lon:8.4916,min:20},
+  {n:"Lippstadt",lat:51.6738,lon:8.3448,min:65},
+  {n:"Paderborn",lat:51.7189,lon:8.7544,min:65},
+  {n:"Soest",lat:51.5714,lon:8.1060,min:65},
+  {n:"Dortmund",lat:51.5136,lon:7.4653,min:85},
+  {n:"Kassel",lat:51.3127,lon:9.4797,min:85},
+  {n:"Korbach",lat:51.2740,lon:8.8735,min:30}
 ];
 let homeM=null,curSky=null;
 // Bewertet die nächsten 4 Stunden: Niederschlag, Nebel, Sonne, Temperatur -> Text + Punktzahl (höher = besser)
@@ -599,10 +599,10 @@ function tripRender(){
   let wbox="";
   if(act.length){
     const names=[...new Set(act.map(x=>warnShort(x.headline_de||x.event_de)))],near=cs.slice().sort((a,b)=>a.min-b.min)[0],
-      far=best.min>45&&near?` Kürzere Ziele wie ${near.n} (ca. ${near.min} Min.) sind dann sicherer.`:"";
+      far=best.min>45&&near?` Kürzere Ziele wie ${near.n} (${near.min} Min.) sind dann sicherer.`:"";
     wbox=`<div class="pol"><span class="pi">⚠️</span><div><b>Amtliche Warnung: ${esc(names.join(" · "))}</b><br><small>Diese Bewertung kennt nur das Wetter, nicht den Straßenzustand. Bei Glätte oder Sturm sind längere Fahrten riskanter.${esc(far)}</small></div></div>`}
   el.innerHTML=`<div class="pol"><span class="pi">${rec[0]}</span><div><b>${esc(rec[1])}</b><br><small>${esc(rec[2])}</small></div></div>`+wbox
-    +rows.map(x=>`<div class="c${x===hl?" best":""}">${ic(x.icon,x.day)}<div><b>${x.n}${x.home?" (hier)":""}</b><small>${esc(x.text)}${x.min?` · ca. ${x.min} Min. Fahrt`:""}</small></div><span class="t">${r(x.t)}°</span></div>`).join("")
+    +rows.map(x=>`<div class="c${x===hl?" best":""}">${ic(x.icon,x.day)}<div><b>${x.n}${x.home?" (hier)":""}</b><small>${esc(x.text)}${x.min?` · ${x.min} Min. Fahrt`:""}</small></div><span class="t">${r(x.t)}°</span></div>`).join("")
     +`<small class="mut">Stand ${hm(Date.now())} Uhr</small>`;
 }
 async function nowcast(){
