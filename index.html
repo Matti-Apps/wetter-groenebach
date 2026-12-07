@@ -97,7 +97,7 @@ details.wgrp>summary::-webkit-details-marker{display:none}
 details.wgrp>summary .chev{float:right;transition:transform .2s}
 details.wgrp[open]>summary .chev{transform:rotate(180deg)}
 details.wgrp .warn{margin:8px 0}
-.sublbl{display:block;margin:14px 0 8px}
+.card:has(#obs:empty){display:none}
 .tr{display:flex;align-items:center;gap:6px}
 .tr>span:first-child{min-width:2.2em;text-align:right}
 .tr>span:last-child{min-width:2.2em}
@@ -108,8 +108,6 @@ details.wgrp .warn{margin:8px 0}
 button.btn{border:0;color:#fff;font:inherit;font-weight:600;cursor:pointer}
 .rleg{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:.8rem;color:var(--mut)}
 .rleg i{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,#9bd1f5,#3b82f6,#22c55e,#facc15,#f97316,#dc2626,#a21caf)}
-.leaflet-tooltip.gtip{background:rgba(10,25,55,.85);color:#fff;border:0;font-weight:600;text-shadow:none;box-shadow:none}
-.leaflet-tooltip.gtip::before{display:none}
 #sun{grid-template-columns:repeat(3,1fr)}
 #rnow .nc{margin:0 0 12px}
 </style>
@@ -120,9 +118,10 @@ button.btn{border:0;color:#fff;font:inherit;font-weight:600;cursor:pointer}
 <div class="ico" id="ico">…</div><div class="big" id="temp">–</div><div id="desc">Lade Daten…</div><small id="feels"></small><br><small id="upd" class="mut"></small></header>
 <div id="nowcast"></div>
 <div id="warnings"></div>
-<section class="card"><h2>Aktuell</h2><div id="obs" class="pol"></div><div id="pollen" class="pol"></div><small class="sublbl mut">Modellwerte für Grönebach (620 m)</small><div class="grid" id="now"></div></section>
+<section class="card"><h2>Aktuell · Kahler Asten</h2><div id="obs" class="pol"></div></section>
+<section class="card"><h2>Aktuell · Grönebach (Modell)</h2><div id="pollen" class="pol"></div><div class="grid" id="now"></div></section>
 <section class="card"><h2>Nächste 24 Stunden</h2><div class="scroll" id="hours"></div></section>
-<section class="card"><h2>7 Tage</h2><div id="days"></div></section>
+<section class="card"><h2>7 Tage</h2><div id="days"></div><small style="display:block;margin-top:10px">Der Balken zeigt den Temperaturbereich des Tages (vom Tief bis zum Hoch) im Vergleich zur ganzen Woche: Sitzt er weiter links, ist es verhältnismäßig kalt, weiter rechts verhältnismäßig warm. Je länger der Balken, desto größer der Unterschied zwischen Tag und Nacht. Blau = kühler, gelb = wärmer.</small></section>
 <section class="card"><h2>Konsens-Prognose (2 Modelle)</h2><div class="grid" id="consum"></div><canvas id="cons" role="img" aria-label="Liniendiagramm: Temperaturverlauf der Modelle ICON-D2 und ECMWF sowie ihr Mittelwert für die nächsten 48 Stunden" style="margin-top:12px"></canvas><small>Gelb = DWD ICON-D2, grün = ECMWF, weiß = Mittelwert beider Modelle. Die Fläche dazwischen zeigt die Unsicherheit: Je schmaler, desto einiger sind sich die Modelle. Die helle Linie bei 0 ° markiert die Frostgrenze.</small></section>
 <section class="card"><h2>Temperaturen je Stunde</h2><div class="tw"><table id="ttab"></table></div><button class="btn" id="ttmore" type="button" aria-expanded="false">Weitere 24 Stunden anzeigen</button><small style="display:block;margin-top:8px">Temperatur und Niederschlag (mm pro Stunde, „–“ = kein Niederschlag) als Konsens, d. h. Mittelwert der Modelle · Symbol, gefühlte Temperatur und Wind aus dem Hauptmodell · der Pfeil zeigt, in welche Richtung der Wind weht.</small></section>
 <section class="card"><h2>Niederschlag (48 h)</h2><canvas id="rain" role="img" aria-label="Balkendiagramm: Niederschlag pro Stunde in den nächsten 48 Stunden, getrennt nach Regen, Schneeregen und Schnee"></canvas><small>Mittel aus ICON-D2 und ECMWF · Farbe = Art des Niederschlags laut Hauptmodell (blau Regen, violett Schneeregen, weiß Schnee).</small></section>
@@ -161,7 +160,7 @@ button.btn{border:0;color:#fff;font:inherit;font-weight:600;cursor:pointer}
 <script>
 // ===== EINSTELLUNGEN – hier darfst du ändern =====
 const LAT = 51.2296, LON = 8.5605, HOEHE = 620;
-const VERSION = "2026-12-07.5";
+const VERSION = "2026-12-07.6";
 // Webcams: Beispiel (ohne // davor einfügen): {name:"Kahler Asten", bild:"https://…/bild.jpg", link:"https://…"}
 // "bild" nur eintragen, wenn der Betreiber die Einbindung erlaubt; sonst nur "link" (öffnet die Seite).
 const WEBCAMS = [
@@ -681,7 +680,7 @@ const DWD="https://maps.dwd.de/geoserver/dwd/wms",DL="dwd:Radar_wn-product_1x1km
 function show(i){fi=i;layers.forEach((l,j)=>l.setOpacity(j===i?.8:0));$("slider").value=i;$("rtime").textContent=layers[i]?layers[i].t:"–"}
 function initMap(){if(map)return;map=L.map("map",{scrollWheelZoom:false}).setView([LAT,LON],9);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:12,attribution:"© OpenStreetMap",className:"basemap"}).addTo(map);
-  L.circleMarker([LAT,LON],{radius:6,color:"#fff",weight:2,fillColor:"#e53e3e",fillOpacity:1}).addTo(map).bindTooltip("Grönebach",{permanent:true,direction:"right",offset:[8,0],className:"gtip"});
+  L.circleMarker([LAT,LON],{radius:6,color:"#fff",weight:2,fillColor:"#e53e3e",fillOpacity:1}).addTo(map);
   const Home=L.Control.extend({options:{position:"topleft"},onAdd(){
     const d=L.DomUtil.create("div","leaflet-bar mapctr"),b=L.DomUtil.create("a","",d);
     b.href="#";b.setAttribute("role","button");b.title="Auf Grönebach zentrieren";b.setAttribute("aria-label","Karte auf Grönebach zentrieren");
