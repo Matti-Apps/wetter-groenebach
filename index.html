@@ -108,7 +108,8 @@ details.wgrp .warn{margin:8px 0}
 button.btn{border:0;color:#fff;font:inherit;font-weight:600;cursor:pointer}
 .rleg{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:.8rem;color:var(--mut)}
 .rleg i{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,#9bd1f5,#3b82f6,#22c55e,#facc15,#f97316,#dc2626,#a21caf)}
-#sun{grid-template-columns:repeat(3,1fr)}
+#sun{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:520px){#sun{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #rnow .nc{margin:0 0 12px}
 .info{margin-top:8px}.info summary{font-weight:400;font-size:.8rem;color:var(--mut);padding:6px 0}.info small{display:block}
 </style>
@@ -143,7 +144,7 @@ button.btn{border:0;color:#fff;font:inherit;font-weight:600;cursor:pointer}
 <p class="mut" id="foot" style="text-align:center">Daten: Open-Meteo (DWD ICON-D2, ECMWF), Brightsky/DWD, Dieselpreise von Tankerkönig/MTS-K (CC BY 4.0), Radar vom <a href="https://www.dwd.de/copyright" target="_blank" rel="noopener">Deutschen Wetterdienst</a> (Ersatz: RainViewer), Karte © OpenStreetMap, Pollen: CAMS über Open-Meteo, Sonne/Mond berechnet mit SunCalc. Keine amtliche Warnung – maßgeblich ist <a href="https://www.dwd.de">dwd.de</a>.<br><span id="stand"></span> · Version <span id="ver"></span></p>
 <!-- Hinweis: Wird die App öffentlich genutzt, braucht sie zusätzlich ein Impressum (Name, Anschrift, Kontakt) und eine eigene Datenschutzerklärung. -->
 <section class="card"><details><summary>Datenschutz &amp; externe Dienste</summary><div class="priv">
-<p>Die App hat keinen eigenen Server und nutzt weder Cookies noch Tracking. Im Browser werden nur der letzte Wetterstand (für die Offline-Anzeige) sowie die App-Dateien und Bibliotheken (Service Worker) zwischengespeichert. Dein Gerätestandort wird nicht abgefragt: Alle Wetterdaten gelten für den festen Ort Grönebach.</p>
+<p>Die App hat keinen eigenen Server und nutzt weder Cookies noch Tracking. Im Browser werden nur der letzte Wetterstand (für die Offline-Anzeige) sowie die App-Dateien und Bibliotheken (Service Worker) zwischengespeichert. Für die Dieselpreise kommen die gefundenen Tankstellen, der Zeitpunkt des letzten Abrufs und ggf. dein eingegebener API-Schlüssel hinzu. Dein Gerätestandort wird nicht abgefragt: Alle Wetterdaten gelten für den festen Ort Grönebach.</p>
 <p>Beim Öffnen der App ruft dein Gerät die folgenden externen Dienste direkt ab. Technisch bedingt erhalten diese dabei deine IP-Adresse und Browser-Angaben:</p>
 <ul>
 <li><b>Open-Meteo</b> – Wetter-, Pollen- und Modelldaten</li>
@@ -161,7 +162,7 @@ button.btn{border:0;color:#fff;font:inherit;font-weight:600;cursor:pointer}
 <script>
 // ===== EINSTELLUNGEN – hier darfst du ändern =====
 const LAT = 51.2296, LON = 8.5605, HOEHE = 620;
-const VERSION = "2026-12-10.2";
+const VERSION = "2026-12-10.4";
 // Webcams: Beispiel (ohne // davor einfügen): {name:"Kahler Asten", bild:"https://…/bild.jpg", link:"https://…"}
 // "bild" nur eintragen, wenn der Betreiber die Einbindung erlaubt; sonst nur "link" (öffnet die Seite).
 const WEBCAMS = [
@@ -267,7 +268,7 @@ async function main(){lastRun=Date.now();
   }catch(e){
     clearTimeout(retryT);retryT=setTimeout(main,3e4);
     let s=null;try{s=localStorage.getItem("wx")}catch(e2){}
-    if(s){try{const o=JSON.parse(s);render(o.m);chart(o.m,o.c);$("upd").textContent="⚠️ Offline – Stand "+hm(o.t)+" Uhr";$("stand").textContent="⚠️ Offline – letzter Stand: "+new Date(o.t).toLocaleString("de-DE",{timeZone:TZ})}catch(e2){$("desc").textContent="Keine Verbindung."}}
+    if(s){try{const o=JSON.parse(s);if(nowIdx(o.m.hourly.time)<0)throw 0;render(o.m);chart(o.m,o.c);$("upd").textContent="⚠️ Offline – Stand "+hm(o.t)+" Uhr";$("stand").textContent="⚠️ Offline – letzter Stand: "+new Date(o.t).toLocaleString("de-DE",{timeZone:TZ})}catch(e2){$("desc").textContent="Keine Verbindung."}}
     else $("desc").textContent="Daten konnten nicht geladen werden. Bitte später erneut versuchen.";
   }
   warnings();webcams();pollen();trips();observed();diesel();
@@ -310,12 +311,12 @@ function render(m){
   const D=m.daily,H=m.hourly,dayAt=t=>{const q=D.time.indexOf(t.slice(0,10));return t>=D.sunrise[q]&&t<D.sunset[q]?1:0},k=nowIdx(H.time),
         fl=H.freezing_level_height[k];
   const p3=H.pressure_msl?.[k-3],dp=p3==null?null:H.pressure_msl[k]-p3,tw=dp==null?"":dp>=1?"steigend":dp<=-1?"fallend":"stabil",ta=dp==null?"":dp>=1?" ↗":dp<=-1?" ↘":" →",vis=H.visibility?.[k];
-  const items=[["Wind",r(n.wind_speed_10m)+" km/h "+dir(n.wind_direction_10m)],["Böen",r(n.wind_gusts_10m)+" km/h"],["Taupunkt",r(n.dew_point_2m)+" °C"],["Sicht",vis==null?"–":r(vis/1000,1).replace(".",",")+" km"],["Luftfeuchte",r(n.relative_humidity_2m)+" %"],["Luftdruck"+(tw?" · "+tw:""),r(n.pressure_msl)+" hPa"+ta],["Bewölkung",r(n.cloud_cover)+" %"],["Niederschlag",r(n.precipitation,1)+" mm"],["Nullgradgrenze",r(fl)+" m"],["UV heute",r(m.daily.uv_index_max[0],1)]];
+  const items=[["Wind",r(n.wind_speed_10m)+" km/h "+dir(n.wind_direction_10m)],["Böen",r(n.wind_gusts_10m)+" km/h"],["Taupunkt",r(n.dew_point_2m)+" °C"],["Sicht",vis==null?"–":r(vis/1000,1).replace(".",",")+" km"],["Luftfeuchte",r(n.relative_humidity_2m)+" %"],["Luftdruck"+(tw?" · "+tw:""),r(n.pressure_msl)+" hPa"+ta],["Bewölkung",r(n.cloud_cover)+" %"],["Niederschlag",r(n.precipitation,1)+" mm"],["Nullgradgrenze",r(fl)+" m"],["UV heute",r(D.uv_index_max[Math.max(0,D.time.indexOf(berlinToday()))],1)]];
   $("now").innerHTML=items.map(([a,b])=>`<div><b>${b}</b><span>${a}</span></div>`).join("");
   $("hours").innerHTML=H.time.slice(k,k+24).map((x,j)=>`<div class="h">${j===0?"Jetzt":hh(x)}<i>${ic(hourCode(H,D,k+j,H.weather_code[k+j]),dayAt(x))}</i><b>${r(H.temperature_2m[k+j])}°</b><br><small>${H.precipitation_probability[k+j]==null?"&nbsp;":r(H.precipitation_probability[k+j])+"%"}</small></div>`).join("");
   const avgW=dt=>{let t=0,n=0;H.time.forEach((x,i)=>{const v=H.wind_speed_10m[i];if(x.startsWith(dt)&&v!=null){t+=v;n++}});return n?t/n:null};
-  $("days").innerHTML='<div class="d dh"><span>Tag</span><span></span><span class="tp">Min / Max</span><span>Sonne<br>Std.</span><span>Wind<br>km/h</span><span>Nieder-<br>schlag<br>mm · %</span></div>'+D.time.map((x,j)=>{const mn=D.temperature_2m_min[j],mx=D.temperature_2m_max[j],pp=D.precipitation_probability_max?.[j];
-    return `<div class="d"><span>${dayLbl(x)}</span><span>${ic(dayCode(D,j))}</span><span class="tp">${r(mn)}° / <b>${r(mx)}°</b></span><span>${r(D.sunshine_duration[j]/3600,1)}</span><span>${r(avgW(x))}</span><span>${r(D.precipitation_sum[j],1)}<br><small class="mut">${pp==null?"&nbsp;":r(pp)+" %"}</small></span></div>`}).join("");
+  $("days").innerHTML='<div class="d dh"><span>Tag</span><span></span><span class="tp">Min / Max</span><span>Sonne<br>Std.</span><span>Wind<br>km/h</span><span>Nieder-<br>schlag<br>mm · %</span></div>'+D.time.map((x,j)=>{if(x<berlinToday())return"";const mn=D.temperature_2m_min[j],mx=D.temperature_2m_max[j],pp=D.precipitation_probability_max?.[j];
+    return `<div class="d"><span>${dayLbl(x)}</span><span>${ic(dayCode(D,j))}</span><span class="tp">${r(mn)}° / <b>${r(mx)}°</b></span><span>${D.sunshine_duration[j]==null?"–":r(D.sunshine_duration[j]/3600,1)}</span><span>${r(avgW(x))}</span><span>${r(D.precipitation_sum[j],1)}<br><small class="mut">${pp==null?"&nbsp;":r(pp)+" %"}</small></span></div>`}).join("");
 }
 function rose(m){
   const H=m.hourly,k=nowIdx(H.time),C=110;
@@ -364,7 +365,9 @@ function cons(c,m){
 let ch=[];
 function chart(m,c){
   ch.forEach(x=>x.destroy());ch=[];
-  if(c)cons(c,m);else{$("consum").innerHTML='<span class="mut">Modellvergleich gerade nicht verfügbar.</span>';$("ttab").innerHTML=""}
+  if(c&&nowIdx(c.hourly.time)<0)c=null;
+  $("ttmore").style.display=c?"":"none";
+  if(c)cons(c,m);else{$("consum").innerHTML='<span class="mut">Modellvergleich gerade nicht verfügbar.</span>';$("ttab").innerHTML='<caption class="mut">Stundenwerte gerade nicht verfügbar.</caption>'}
   rainChart(m,c);
 }
 // Niederschlag: Mittel der beiden Modelle, Farbe nach Art (Anteil Schneefall im Hauptmodell; 1 mm Wasser ≈ 0,7 cm Schnee)
@@ -590,7 +593,7 @@ function tripRender(){
     const alt=cs[1]&&cs[1].net-home.net>=2?` Auch gut: ${cs[1].n}.`:"";
     rec=["🚗",`Fahr nach ${best.n}`,`${cmp(best)} In Grönebach dagegen: ${r(home.t)} °C, ${home.text}.${alt}`];hl=best}
   else if(home.bad){rec=["🤷","Kein klar besseres Ziel",`Auch in der Umgebung ist es nicht deutlich besser. Am ehesten noch ${cmp(best)}`];hl=null}
-  else{rec=["🏡","Bleib in Grönebach","Hier ist es nicht schlechter als in den anderen Städten."];hl=home}
+  else{rec=["🏡","Bleib in Grönebach","In den anderen Städten ist es nicht deutlich besser."];hl=home}
   // Die Karte bleibt immer ganz am Ende (nach den Dieselpreisen); nur die Überschrift wechselt
   const card=$("tripcard"),up=!!(home&&home.bad&&best.net-home.net>=2);
   card.querySelector("h2").textContent=up?"🚗 Hier ist es heute besser":"🚗 Ausflugswetter: wohin heute?";
@@ -668,8 +671,8 @@ function moonSvg(p){const f=p>.5?1-p:p,k=Math.cos(2*Math.PI*f),rx=(24*Math.abs(k
   return `<svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true"><circle cx="32" cy="32" r="24" fill="#475569" stroke="#e2e8f0" stroke-width="1.5"/><path transform="${p>.5?"translate(64 0) scale(-1 1)":""}" d="M32 8A24 24 0 0 1 32 56A${rx} 24 0 0 ${k>0?0:1} 32 8z" fill="#fde68a"/></svg>`}
 function sunmoon(){
   if(!window.SunCalc){$("sun").innerHTML="<span class='mut'>Sonnen- und Mondzeiten nicht verfügbar.</span>";return}
-  const now=new Date(),t=SunCalc.getTimes(now,LAT,LON),mt=SunCalc.getMoonTimes(now,LAT,LON),mi=SunCalc.getMoonIllumination(now),p=mi.phase;
-  const len=t.sunset-t.sunrise,L=Math.floor(len/36e5)+" h "+Math.round(len%36e5/6e4)+" min";
+  const now=new Date(),t=SunCalc.getTimes(new Date(berlinToday()+"T12:00:00Z"),LAT,LON),mt=SunCalc.getMoonTimes(now,LAT,LON),mi=SunCalc.getMoonIllumination(now),p=mi.phase;
+  const len=t.sunset-t.sunrise,min=Math.round(len/6e4),L=Math.floor(min/60)+" h "+min%60+" min";
   const nm=p<.03||p>.97?"Neumond":p<.22?"Zunehmende Sichel":p<.28?"Erstes Viertel":p<.47?"Zunehmender Mond":p<.53?"Vollmond":p<.72?"Abnehmender Mond":p<.78?"Letztes Viertel":"Abnehmende Sichel";
   const it=[["🌅 Sonnenaufgang",tm(t.sunrise)],["🌇 Sonnenuntergang",tm(t.sunset)],["Tageslänge",L],["Sonnenhöchststand",tm(t.solarNoon)],["Mondaufgang",mt.alwaysUp?"geht nicht unter":tm(mt.rise)],["Monduntergang",mt.alwaysDown?"geht nicht auf":tm(mt.set)]];
   $("sun").innerHTML=it.map(([a,b])=>`<div><b>${b}</b><span>${a}</span></div>`).join("");
@@ -725,7 +728,7 @@ let lastRun=0,retryT;
 $("ver").textContent=VERSION;
 // Höhe des Panomax-Rahmens an seinen Inhalt anpassen
 const pmxFit=()=>{const h=$("pmx").contentDocument?.body?.scrollHeight;if(h>40)$("pmx").style.height=h+"px"};
-$("pmx").addEventListener("load",pmxFit);window.addEventListener("resize",pmxFit);setTimeout(pmxFit,3e3);
+$("pmx").addEventListener("load",()=>{pmxFit();const b=$("pmx").contentDocument?.body;if(b&&window.ResizeObserver)new ResizeObserver(pmxFit).observe(b)});window.addEventListener("resize",pmxFit);setTimeout(pmxFit,3e3);
 function refreshAll(){const b=$("refresh");b.classList.add("spin");Promise.allSettled([main(),nowcast(),sunmoon(),radar()]).then(()=>setTimeout(()=>b.classList.remove("spin"),400))}
 $("refresh").onclick=refreshAll;
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-lastRun>3e5)refreshAll()});

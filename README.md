@@ -3,7 +3,7 @@
 Private Wetter-App für **Grönebach bei Winterberg** (620 m ü. NN). Läuft kostenlos über GitHub Pages, ohne Server und ohne Programmierkenntnisse pflegbar.
 
 ## Was kann die App?
-Aktuelles Wetter, Kurzfrist-Hinweis (Regen in den nächsten Stunden), Gräserpollen, Stundenverlauf, Modellvergleich und Konsens-Prognose (DWD ICON-D2, ECMWF, GFS), Stundentabelle, Niederschlagsradar mit Vorhersage, Windrose, 7-Tage-Prognose, Sonne und Mond, Webcam und Schneewerte. Installierbar auf dem Handy (PWA).
+Amtliche Warnungen, Messwerte vom Kahlen Asten, Wintersport-Überblick, Dieselpreise, Ausflugswetter, aktuelles Wetter, Kurzfrist-Hinweis (Regen in den nächsten Stunden), Gräserpollen, Stundenverlauf, Modellvergleich und Konsens-Prognose (DWD ICON-D2, ECMWF), Stundentabelle, Niederschlagsradar mit Vorhersage, Windrose, 7-Tage-Prognose, Sonne und Mond, Webcams und Schneewerte. Installierbar auf dem Handy (PWA).
 
 ## Dateien
 | Datei | Aufgabe |
@@ -22,6 +22,12 @@ Aktuelles Wetter, Kurzfrist-Hinweis (Regen in den nächsten Stunden), Gräserpol
 
 **Webcams:** Suche nach `const WEBCAMS`. Weitere Einträge nach dem Muster `{name:"Name", link:"https://..."}` ergänzen, durch Komma getrennt. Ein Live-Bild (`bild:`) nur eintragen, wenn der Betreiber die Einbindung erlaubt. Die Panomax-Webcam steht weiter unten im Bereich `id="panomax"`.
 
+**Dieselpreise:** Den kostenlosen Schlüssel von Tankerkönig direkt in der App eingeben. Ihn **nicht** in die `index.html` schreiben, wenn das GitHub-Projekt oder die Seite öffentlich ist, sonst kann ihn jeder lesen.
+
+**Bei einem Ortswechsel** hängen weitere Angaben am Standort: Tankstellen (`const TANKS` und die Suchadresse `list.php?lat=`), Messstation (`const OBS`), Ausflugsziele (`const CITIES`) und Texte mit „Grönebach“.
+
+**Bibliotheken:** Wird in der `index.html` eine Bibliotheks-Version geändert, die Adresse auch in `sw.js` bei `const LIBS` anpassen.
+
 ## Etwas rückgängig machen
 Datei bei GitHub öffnen, oben rechts auf **History** klicken, die gewünschte ältere Version wählen, dort auf die drei Punkte und **View file** bzw. **Download raw file**. Alte Datei hochladen und mit **Commit changes** speichern.
 
@@ -31,11 +37,12 @@ Datei bei GitHub öffnen, oben rechts auf **History** klicken, die gewünschte �
 - Nach einem Fehler beim Bearbeiten: Version über **History** wiederherstellen (siehe oben).
 
 ## Datenquellen und Lizenzen
-- Wetter, Pollen: [Open-Meteo](https://open-meteo.com) (Modelle DWD ICON, ECMWF, GFS; Pollen CAMS)
+- Wetter, Pollen: [Open-Meteo](https://open-meteo.com) (Modelle DWD ICON, ECMWF; Pollen CAMS)
 - Warnungen: [Brightsky](https://brightsky.dev) / Deutscher Wetterdienst
 - Radar: Deutscher Wetterdienst (Ersatz: RainViewer), Karte © OpenStreetMap
 - Sonne und Mond: SunCalc
-- Webcam: Panomax / Winterberg
+- Webcams: Panomax / Winterberg, sauerland.camera, Foto-Webcam.eu, YouTube
+- Dieselpreise: [Tankerkönig](https://creativecommons.tankerkoenig.de) / MTS-K (CC BY 4.0)
 
 ## Haftungsausschluss
 Private Anwendung ohne Gewähr. Es handelt sich **nicht** um amtliche Wetterwarnungen. Maßgeblich sind die Angaben des Deutschen Wetterdienstes (dwd.de).
