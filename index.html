@@ -112,6 +112,7 @@ button.btn{border:0;color:#fff;font:inherit;font-weight:600;cursor:pointer}
 @media(max-width:520px){#sun{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #rnow .nc{margin:0 0 12px}
 .info{margin-top:8px}.info summary{font-weight:400;font-size:.8rem;color:var(--mut);padding:6px 0}.info small{display:block}
+.rsw{display:flex;gap:8px;margin-bottom:10px}.rsw button{flex:1;padding:9px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:inherit;cursor:pointer}.rsw button[aria-pressed=true]{background:rgba(255,255,255,.3);font-weight:600}
 </style>
 </head>
 <body>
@@ -129,8 +130,9 @@ button.btn{border:0;color:#fff;font:inherit;font-weight:600;cursor:pointer}
 <section class="card"><h2>Temperaturen je Stunde</h2><details><summary>Stundentabelle anzeigen</summary><small id="twhint" hidden>Seitlich wischen für Niederschlag und Wind →</small><div class="twrap"><div class="tw" tabindex="0" role="region" aria-label="Stundentabelle, seitlich scrollbar"><table id="ttab"></table></div></div><button class="btn" id="ttmore" type="button" aria-expanded="false">Weitere 24 Stunden anzeigen</button><details class="info"><summary>ⓘ Info</summary><small>Temperatur und Niederschlag (mm pro Stunde, „–“ = kein Niederschlag) als Konsens, d. h. Mittelwert der Modelle · Symbol, gefühlte Temperatur und Wind aus dem Hauptmodell · der Pfeil zeigt, in welche Richtung der Wind weht.</small></details></details></section>
 <section class="card"><h2>Niederschlag (48 h)</h2><canvas id="rain" role="img" aria-label="Balkendiagramm: Niederschlag pro Stunde in den nächsten 48 Stunden, getrennt nach Regen, Schneeregen und Schnee"></canvas><details class="info"><summary>ⓘ Info</summary><small>Mittel aus ICON-D2 und ECMWF · Farbe = Art des Niederschlags laut Hauptmodell (blau Regen, violett Schneeregen, weiß Schnee).</small></details></section>
 <section class="card"><h2>⛷️ Wintersport &amp; Schnee</h2><div id="wintersum" class="pol"></div><div class="grid" id="snow"></div><details class="info"><summary>ⓘ Info</summary><small>Modellwerte für Grönebach (620 m), keine Pistenmeldung – Liftbetrieb und Pistenzustand bitte beim Betreiber prüfen. Schneefallgrenze: Höhe, ab der Niederschlag als Schnee fällt.</small></details></section>
-<section class="card"><h2>Niederschlagsradar</h2><div id="rnow"></div><div id="map" role="region" aria-label="Niederschlagsradar-Karte"></div>
+<section class="card"><h2>Niederschlagsradar</h2><div id="rnow"></div><div class="rsw" role="group" aria-label="Kartenausschnitt"><button type="button" id="rreg" aria-pressed="true">Region</button><button type="button" id="reu" aria-pressed="false">Europa</button></div><div class="rsw" id="rsub" role="group" aria-label="Europa-Ansicht" style="display:none"><button type="button" id="rpast" aria-pressed="true">Radar (2 Std.)</button><button type="button" id="rfc" aria-pressed="false">Vorhersage (3 Tage)</button></div><div id="map" role="region" aria-label="Niederschlagsradar-Karte"></div>
 <div class="rleg" aria-hidden="true"><span>schwacher Niederschlag</span><i></i><span>Starkregen / Hagel</span></div>
+<img id="fcleg" alt="Farbskala der Niederschlagsvorhersage in mm je 3 Stunden" style="display:none;max-width:100%;margin-top:8px;border-radius:8px;background:#fff">
 <div class="rc"><button id="play" aria-label="Start/Pause">⏸</button><input type="range" id="slider" min="0" max="0" value="0" aria-label="Zeitpunkt"><b id="rtime">–</b></div>
 <small id="rinfo"></small></section>
 <section class="card"><h2>Windrose</h2><div class="rose"><div id="rose"></div><div id="rosetxt"></div></div></section>
@@ -142,7 +144,7 @@ button.btn{border:0;color:#fff;font:inherit;font-weight:600;cursor:pointer}
 
 <section class="card" id="dieselcard"><h2>⛽ Dieselpreise</h2><div id="diesel"></div><small>Preise: Markttransparenzstelle für Kraftstoffe (MTS-K), bereitgestellt von <a href="https://creativecommons.tankerkoenig.de" target="_blank" rel="noopener">Tankerkönig</a> (CC BY 4.0). Die Preise werden höchstens alle 15 Minuten abgefragt und können kurz hinter dem Zapfsäulenpreis zurückliegen.</small></section>
 <section class="card" id="tripcard"><h2>🚗 Ausflugswetter: wohin heute?</h2><div id="trip"></div><details class="info"><summary>ⓘ Info</summary><small>Bewertet werden Niederschlag, Nebel, Sonne und Temperatur der nächsten 4 Stunden (Modellwerte je Ort). Weitere Strecken werden etwas strenger bewertet, die Fahrzeiten sind Näherungswerte. Die Karte ist nach Eignung sortiert. Das ist eine Orientierung – Straßenverhältnisse wie Glätte oder Schnee bitte selbst prüfen.</small></details></section>
-<p class="mut" id="foot" style="text-align:center">Daten: Open-Meteo (DWD ICON-D2, ECMWF), Brightsky/DWD, Dieselpreise von Tankerkönig/MTS-K (CC BY 4.0), Radar vom <a href="https://www.dwd.de/copyright" target="_blank" rel="noopener">Deutschen Wetterdienst</a> (Ersatz: RainViewer), Karte © OpenStreetMap, Pollen: CAMS über Open-Meteo, Sonne/Mond berechnet mit SunCalc. Keine amtliche Warnung – maßgeblich ist <a href="https://www.dwd.de">dwd.de</a>.<br><span id="stand"></span> · Version <span id="ver"></span></p>
+<p class="mut" id="foot" style="text-align:center">Daten: Open-Meteo (DWD ICON-D2, ECMWF), Brightsky/DWD, Dieselpreise von Tankerkönig/MTS-K (CC BY 4.0), Radar vom <a href="https://www.dwd.de/copyright" target="_blank" rel="noopener">Deutschen Wetterdienst</a> (Europakarte und Ersatz: RainViewer), Karte © OpenStreetMap, Pollen: CAMS über Open-Meteo, Sonne/Mond berechnet mit SunCalc. Keine amtliche Warnung – maßgeblich ist <a href="https://www.dwd.de">dwd.de</a>.<br><span id="stand"></span> · Version <span id="ver"></span></p>
 <!-- Hinweis: Wird die App öffentlich genutzt, braucht sie zusätzlich ein Impressum (Name, Anschrift, Kontakt) und eine eigene Datenschutzerklärung. -->
 <section class="card"><details><summary>Datenschutz &amp; externe Dienste</summary><div class="priv">
 <p>Die App hat keinen eigenen Server und nutzt weder Cookies noch Tracking. Im Browser werden nur der letzte Wetterstand (für die Offline-Anzeige) sowie die App-Dateien und Bibliotheken (Service Worker) zwischengespeichert. Für die Dieselpreise kommen die gefundenen Tankstellen, der Zeitpunkt des letzten Abrufs und ggf. dein eingegebener API-Schlüssel hinzu. Dein Gerätestandort wird nicht abgefragt: Alle Wetterdaten gelten für den festen Ort Grönebach.</p>
@@ -151,7 +153,7 @@ button.btn{border:0;color:#fff;font:inherit;font-weight:600;cursor:pointer}
 <li><b>Open-Meteo</b> – Wetter-, Pollen- und Modelldaten</li>
 <li><b>Bright Sky / Deutscher Wetterdienst</b> – Warnungen und Messwerte der Stationen</li>
 <li><b>Tankerkönig</b> (MTS-K) – Dieselpreise; dein persönlicher API-Schlüssel (in der App eingegeben oder in der index.html hinterlegt) wird mit jeder Abfrage an Tankerkönig übertragen</li>
-<li><b>Deutscher Wetterdienst</b> – Niederschlagsradar (ersatzweise <b>RainViewer</b>)</li>
+<li><b>Deutscher Wetterdienst</b> – Niederschlagsradar (Europakarte und Ersatz: <b>RainViewer</b>)</li>
 <li><b>OpenStreetMap</b> – Kartenkacheln im Radar</li>
 <li><b>cdnjs (Cloudflare)</b> und <b>jsDelivr</b> – Bibliotheken (Chart.js, Leaflet, SunCalc)</li>
 <li><b>Panomax</b>, <b>sauerland.camera</b>, <b>Foto-Webcam.eu</b>, <b>YouTube</b> (youtube-nocookie.com) – Webcams; diese Anbieter können eigene Daten verarbeiten, es gelten ihre Datenschutzhinweise</li>
@@ -163,7 +165,7 @@ button.btn{border:0;color:#fff;font:inherit;font-weight:600;cursor:pointer}
 <script>
 // ===== EINSTELLUNGEN – hier darfst du ändern =====
 const LAT = 51.2296, LON = 8.5605, HOEHE = 620;
-const VERSION = "2026-12-10.7";
+const VERSION = "2026-12-10.9";
 // Webcams: Beispiel (ohne // davor einfügen): {name:"Kahler Asten", bild:"https://…/bild.jpg", link:"https://…"}
 // "bild" nur eintragen, wenn der Betreiber die Einbindung erlaubt; sonst nur "link" (öffnet die Seite).
 const WEBCAMS = [
@@ -712,7 +714,7 @@ function sunmoon(){
   const syn=29.53,fd=d=>{const n=Math.round(d);return n<=0?"heute":n===1?"morgen":`in ${n} Tagen`};
   $("moon").innerHTML=moonSvg(p)+`<div><b>${nm}</b><br><span class="mut">${Math.round(mi.fraction*100)} % beleuchtet</span><br><span class="mut">Neumond ${fd(((1-p)%1)*syn)} · Vollmond ${fd(((.5-p+1)%1)*syn)}</span></div>`;
 }
-let dwdKey="",rvKey="",map,layers=[],fi=0,timer,playing=!matchMedia("(prefers-reduced-motion: reduce)").matches;
+let europe=false,forecast=false,gen=0,fcKey="",dwdKey="",rvKey="",map,layers=[],fi=0,timer,playing=!matchMedia("(prefers-reduced-motion: reduce)").matches;
 const DWD="https://maps.dwd.de/geoserver/dwd/wms",DL="dwd:Radar_wn-product_1x1km_ger";
 function show(i){fi=i;layers.forEach((l,j)=>l.setOpacity(j===i?.8:0));$("slider").value=i;$("rtime").textContent=layers[i]?layers[i].t:"–"}
 function initMap(){if(map)return;map=L.map("map",{scrollWheelZoom:false}).setView([LAT,LON],9);
@@ -723,32 +725,61 @@ function initMap(){if(map)return;map=L.map("map",{scrollWheelZoom:false}).setVie
     b.href="#";b.setAttribute("role","button");b.title="Auf Grönebach zentrieren";b.setAttribute("aria-label","Karte auf Grönebach zentrieren");
     b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="6.5" fill="none" stroke="#333" stroke-width="2"/><circle cx="12" cy="12" r="1.8" fill="#333"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="#333" stroke-width="2" stroke-linecap="round"/></svg>';
     L.DomEvent.disableClickPropagation(d);
-    L.DomEvent.on(b,"click",e=>{L.DomEvent.preventDefault(e);map.setView([LAT,LON],9,{animate:!matchMedia("(prefers-reduced-motion: reduce)").matches})});
+    L.DomEvent.on(b,"click",e=>{L.DomEvent.preventDefault(e);map.setView(europe?[52,10]:[LAT,LON],europe?4:9,{animate:!matchMedia("(prefers-reduced-motion: reduce)").matches})});
     return d}});
   new Home().addTo(map)}
 function go(arr,start){layers.forEach(l=>map.removeLayer(l));layers=arr;$("slider").max=arr.length-1;show(start);
   clearInterval(timer);timer=setInterval(()=>{if(playing)show((fi+1)%layers.length)},700)}
 const hm=t=>new Date(t).toLocaleTimeString("de-DE",{timeZone:TZ,hour:"2-digit",minute:"2-digit"});
 function dwdTimes(txt){const out=[];txt.split(",").forEach(p=>{p=p.trim();const a=p.split("/");
-  if(a.length>=3){const m=a[2].match(/PT(\d+)M/),st=(m?+m[1]:5)*6e4,e=Date.parse(a[1]);for(let t=Date.parse(a[0]);t<=e;t+=st)out.push(t)}else if(p)out.push(Date.parse(p))});return out}
+  if(a.length>=3){const m=a[2].match(/PT(?:(\d+)H)?(?:(\d+)M)?/),st=((+m?.[1]||0)*60+(+m?.[2]||0)||5)*6e4,e=Date.parse(a[1]);for(let t=Date.parse(a[0]);t<=e;t+=st)out.push(t)}else if(p)out.push(Date.parse(p))});return out}
 async function radarDWD(){
+  const g=gen;
   const cap=await get("https://maps.dwd.de/geoserver/dwd/Radar_wn-product_1x1km_ger/ows?service=WMS&version=1.3.0&request=GetCapabilities",1);
   const mm=cap.match(/<Dimension[^>]*name="time"[^>]*>([^<]+)<\/Dimension>/i);if(!mm)throw new Error("keine Zeitdaten");
-  if(mm[1]===dwdKey&&layers.length)return;
+  if(g!==gen||mm[1]===dwdKey&&layers.length)return;
   dwdKey=mm[1];rvKey="";const now=Date.now(),T=dwdTimes(mm[1]).filter(t=>t>=now-60*6e4&&t%(10*6e4)===0);if(T.length<3)throw new Error("zu wenige Bilder");
   const arr=T.map(t=>{const l=L.tileLayer.wms(DWD,{layers:DL,format:"image/png",transparent:true,version:"1.3.0",time:new Date(t).toISOString().replace(".000Z","Z"),opacity:0,zIndex:5}).addTo(map);
     l.t=hm(t)+" Uhr"+(t>now+3e5?" · Prognose":"");return l});
   let st=0;T.forEach((t,i)=>{if(t<=now)st=i});go(arr,st);
   $("rinfo").innerHTML='Rückblick 1 Std. und Vorhersage bis ca. 2 Std. · Farben: Reflektivität in dBZ (blau/grün schwach, gelb/rot stark) · Quelle: <a href="https://www.dwd.de/copyright" target="_blank" rel="noopener">Deutscher Wetterdienst</a>'}
 async function radarRV(){
+  const g=gen;
   const j=await get("https://api.rainviewer.com/public/weather-maps.json");
-  if(j.generated&&j.generated===rvKey&&layers.length)return;rvKey=j.generated||"";dwdKey="";
-  go(j.radar.past.map(f=>{const l=L.tileLayer(`${j.host}${f.path}/256/{z}/{x}/{y}/2/1_1.png`,{opacity:0,maxNativeZoom:7,maxZoom:12,zIndex:5}).addTo(map);l.t=hm(f.time*1000)+" Uhr";return l}),j.radar.past.length-1);
-  $("rinfo").innerHTML='Nur Rückblick (letzte 2 Std.), Vorhersage gerade nicht verfügbar · <a href="https://www.rainviewer.com" target="_blank" rel="noopener">Weather data by RainViewer</a>'}
+  const eu=europe,px=eu?512:256;
+  if(g!==gen||j.generated&&j.generated===rvKey&&layers.length)return;rvKey=j.generated||"";dwdKey="";
+  go(j.radar.past.map(f=>{const l=L.tileLayer(`${j.host}${f.path}/${px}/{z}/{x}/{y}/2/1_1.png`,{tileSize:px,zoomOffset:eu?-1:0,opacity:0,maxNativeZoom:7,maxZoom:12,zIndex:5}).addTo(map);l.t=hm(f.time*1000)+" Uhr";return l}),j.radar.past.length-1);
+  $("rinfo").innerHTML=(eu?'Europa: Rückblick der letzten 2 Std. Wo kein Radar misst, bleibt die Karte leer, auch wenn es dort regnet. · ':'Nur Rückblick (letzte 2 Std.), Vorhersage gerade nicht verfügbar · ')+'<a href="https://www.rainviewer.com" target="_blank" rel="noopener">Weather data by RainViewer</a>'}
+const FC="Icon-eu_reg00625_fd_sl_TOTPREC03H";
+async function radarFC(){
+  const g=gen,cap=await get(`https://maps.dwd.de/geoserver/dwd/${FC}/ows?service=WMS&version=1.3.0&request=GetCapabilities`,1);
+  const mm=cap.match(/<Dimension[^>]*name="time"[^>]*>([^<]+)<\/Dimension>/i);if(!mm)throw new Error("keine Zeitdaten");
+  const now=Date.now(),T=[...new Set(dwdTimes(mm[1]))].filter(t=>t>now&&t<=now+72*36e5&&t%(3*36e5)===0).sort((a,b)=>a-b),key=mm[1]+T[0];
+  if(g!==gen||key===fcKey&&layers.length)return;
+  if(!T.length)throw new Error("keine Vorhersage");
+  fcKey=key;
+  const day=t=>new Date(t).toLocaleDateString("de-DE",{timeZone:TZ,weekday:"short",day:"numeric",month:"numeric"});
+  go(T.map(t=>{const l=L.tileLayer.wms(DWD,{layers:"dwd:"+FC,format:"image/png",transparent:true,version:"1.3.0",tileSize:512,time:new Date(t).toISOString().replace(".000Z","Z"),opacity:0,zIndex:5}).addTo(map);
+    l.t=`${day(t-3*36e5)}, ${hm(t-3*36e5).slice(0,2)}–${hm(t).slice(0,2)} Uhr`;return l}),0);
+  $("rinfo").innerHTML='Vorhergesagter Niederschlag je 3 Stunden aus dem Modell ICON-EU (kein Radarbild, je weiter voraus, desto unsicherer) · Quelle: <a href="https://www.dwd.de/copyright" target="_blank" rel="noopener">Deutscher Wetterdienst</a>';
+}
 async function radar(){
   if(!window.L)return;initMap();
-  try{await radarDWD()}catch(e){try{await radarRV()}catch(e2){$("rtime").textContent="Radar nicht erreichbar"}}
+  if(europe&&forecast){const g=gen;try{await radarFC()}catch(e){if(g===gen&&!layers.length)$("rtime").textContent="Vorhersage nicht erreichbar"}return}
+  try{if(europe)await radarRV();else await radarDWD()}catch(e){try{await radarRV()}catch(e2){$("rtime").textContent="Radar nicht erreichbar"}}
 }
+function setView(eu,fc){
+  if(!map||eu===europe&&fc===forecast)return;europe=eu;forecast=fc;gen++;dwdKey=rvKey=fcKey="";
+  clearInterval(timer);layers.forEach(l=>map.removeLayer(l));layers=[];$("rtime").textContent="…";$("rinfo").textContent="";
+  [["reu",eu],["rreg",!eu],["rfc",fc],["rpast",!fc]].forEach(([id,on])=>$(id).setAttribute("aria-pressed",on));
+  $("rsub").style.display=eu?"":"none";
+  document.querySelector(".rleg").style.display=eu?"none":"";
+  if(fc&&!$("fcleg").src)$("fcleg").src=`${DWD}?service=WMS&version=1.3.0&request=GetLegendGraphic&format=image/png&layer=dwd:${FC}`;
+  $("fcleg").style.display=fc?"block":"none";
+  map.setView(eu?[52,10]:[LAT,LON],eu?4:9,{animate:false});radar();
+}
+$("reu").onclick=()=>setView(true,false);$("rreg").onclick=()=>setView(false,false);
+$("rfc").onclick=()=>setView(true,true);$("rpast").onclick=()=>setView(true,false);
 $("slider").oninput=e=>{playing=false;$("play").textContent="▶";show(+e.target.value)};
 // Scroll-Hinweis nur zeigen, wenn die Tabelle wirklich breiter als die Karte ist
 const tw=document.querySelector(".tw");

@@ -41,7 +41,7 @@ Datei bei GitHub öffnen, oben rechts auf **History** klicken, die gewünschte �
 ## Datenquellen und Lizenzen
 - Wetter, Pollen: [Open-Meteo](https://open-meteo.com) (Modelle DWD ICON, ECMWF; Pollen CAMS)
 - Warnungen: [Brightsky](https://brightsky.dev) / Deutscher Wetterdienst
-- Radar: Deutscher Wetterdienst (Ersatz: RainViewer), Karte © OpenStreetMap
+- Radar: Deutscher Wetterdienst (Europakarte und Ersatz: RainViewer, nur private Nutzung), Europa-Vorhersage: DWD ICON-EU, Karte © OpenStreetMap
 - Sonne und Mond: SunCalc
 - Webcams: Panomax / Winterberg, sauerland.camera, Foto-Webcam.eu, YouTube
 - Dieselpreise: [Tankerkönig](https://creativecommons.tankerkoenig.de) / MTS-K (CC BY 4.0)
