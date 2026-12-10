@@ -113,6 +113,7 @@ button.btn{border:0;color:#fff;font:inherit;font-weight:600;cursor:pointer}
 #rnow .nc{margin:0 0 12px}
 .info{margin-top:8px}.info summary{font-weight:400;font-size:.8rem;color:var(--mut);padding:6px 0}.info small{display:block}
 .rsw{display:flex;gap:8px;margin-bottom:10px}.rsw button{flex:1;padding:9px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:inherit;cursor:pointer}.rsw button[aria-pressed=true]{background:rgba(255,255,255,.3);font-weight:600}
+#fcleg>*{display:block;max-width:100%;max-height:none;margin:0 auto;border-radius:8px;background:#fff}
 </style>
 </head>
 <body>
@@ -132,7 +133,7 @@ button.btn{border:0;color:#fff;font:inherit;font-weight:600;cursor:pointer}
 <section class="card"><h2>⛷️ Wintersport &amp; Schnee</h2><div id="wintersum" class="pol"></div><div class="grid" id="snow"></div><details class="info"><summary>ⓘ Info</summary><small>Modellwerte für Grönebach (620 m), keine Pistenmeldung – Liftbetrieb und Pistenzustand bitte beim Betreiber prüfen. Schneefallgrenze: Höhe, ab der Niederschlag als Schnee fällt.</small></details></section>
 <section class="card"><h2>Niederschlagsradar</h2><div id="rnow"></div><div class="rsw" role="group" aria-label="Kartenausschnitt"><button type="button" id="rreg" aria-pressed="true">Region</button><button type="button" id="reu" aria-pressed="false">Europa</button></div><div class="rsw" id="rsub" role="group" aria-label="Europa-Ansicht" style="display:none"><button type="button" id="rpast" aria-pressed="true">Radar (2 Std.)</button><button type="button" id="rfc" aria-pressed="false">Vorhersage (3 Tage)</button></div><div id="map" role="region" aria-label="Niederschlagsradar-Karte"></div>
 <div class="rleg" aria-hidden="true"><span>schwacher Niederschlag</span><i></i><span>Starkregen / Hagel</span></div>
-<img id="fcleg" alt="Farbskala der Niederschlagsvorhersage in mm je 3 Stunden" style="display:none;max-width:100%;margin-top:8px;border-radius:8px;background:#fff">
+<div id="fcleg" role="img" aria-label="Farbskala der Niederschlagsvorhersage in mm je 3 Stunden" style="display:none;margin-top:8px"></div>
 <div class="rc"><button id="play" aria-label="Start/Pause">⏸</button><input type="range" id="slider" min="0" max="0" value="0" aria-label="Zeitpunkt"><b id="rtime">–</b></div>
 <small id="rinfo"></small></section>
 <section class="card"><h2>Windrose</h2><div class="rose"><div id="rose"></div><div id="rosetxt"></div></div></section>
@@ -165,7 +166,7 @@ button.btn{border:0;color:#fff;font:inherit;font-weight:600;cursor:pointer}
 <script>
 // ===== EINSTELLUNGEN – hier darfst du ändern =====
 const LAT = 51.2296, LON = 8.5605, HOEHE = 620;
-const VERSION = "2026-12-10.9";
+const VERSION = "2026-12-10.10";
 // Webcams: Beispiel (ohne // davor einfügen): {name:"Kahler Asten", bild:"https://…/bild.jpg", link:"https://…"}
 // "bild" nur eintragen, wenn der Betreiber die Einbindung erlaubt; sonst nur "link" (öffnet die Seite).
 const WEBCAMS = [
@@ -768,13 +769,32 @@ async function radar(){
   if(europe&&forecast){const g=gen;try{await radarFC()}catch(e){if(g===gen&&!layers.length)$("rtime").textContent="Vorhersage nicht erreichbar"}return}
   try{if(europe)await radarRV();else await radarDWD()}catch(e){try{await radarRV()}catch(e2){$("rtime").textContent="Radar nicht erreichbar"}}
 }
+// Die DWD-Farbskala ist eine hohe Liste: in der Mitte teilen und zweispaltig zeichnen
+function fcLegend(){
+  const img=new Image();img.alt="";img.crossOrigin="anonymous";
+  img.onload=()=>{let out=img;try{out=twoCols(img)}catch(e){}$("fcleg").replaceChildren(out)};
+  img.src=`${DWD}?service=WMS&version=1.3.0&request=GetLegendGraphic&format=image/png&layer=dwd:${FC}`;
+}
+function twoCols(img){
+  const w=img.naturalWidth,h=img.naturalHeight;if(h<w*1.2)return img;
+  const c=document.createElement("canvas"),x=c.getContext("2d");c.width=w;c.height=h;x.drawImage(img,0,0);
+  const px=x.getImageData(0,0,w,h).data,from=Math.min(40,w>>1),
+    blank=y=>{for(let i=from;i<w;i++){const p=(y*w+i)*4;if(px[p+3]>40&&px[p]+px[p+1]+px[p+2]<690)return false}return true};
+  // Schnitt in der Textlücke, die der Mitte am nächsten liegt (damit keine Zeile zerschnitten wird)
+  let cut=Math.ceil(h/2);
+  for(let d=0;d<h/4;d++){const y=[cut+d,cut-d].find(blank);if(y!=null){let a=y,b=y;while(a>0&&blank(a-1))a--;while(b<h-1&&blank(b+1))b++;cut=Math.round((a+b+1)/2);break}}
+  const o=document.createElement("canvas"),g=o.getContext("2d"),gap=16;
+  o.width=w*2+gap;o.height=Math.max(cut,h-cut);g.fillStyle="#fff";g.fillRect(0,0,o.width,o.height);
+  g.drawImage(c,0,0,w,cut,0,0,w,cut);g.drawImage(c,0,cut,w,h-cut,w+gap,0,w,h-cut);
+  return o;
+}
 function setView(eu,fc){
   if(!map||eu===europe&&fc===forecast)return;europe=eu;forecast=fc;gen++;dwdKey=rvKey=fcKey="";
   clearInterval(timer);layers.forEach(l=>map.removeLayer(l));layers=[];$("rtime").textContent="…";$("rinfo").textContent="";
   [["reu",eu],["rreg",!eu],["rfc",fc],["rpast",!fc]].forEach(([id,on])=>$(id).setAttribute("aria-pressed",on));
   $("rsub").style.display=eu?"":"none";
   document.querySelector(".rleg").style.display=eu?"none":"";
-  if(fc&&!$("fcleg").src)$("fcleg").src=`${DWD}?service=WMS&version=1.3.0&request=GetLegendGraphic&format=image/png&layer=dwd:${FC}`;
+  if(fc&&!$("fcleg").firstChild)fcLegend();
   $("fcleg").style.display=fc?"block":"none";
   map.setView(eu?[52,10]:[LAT,LON],eu?4:9,{animate:false});radar();
 }
