@@ -119,6 +119,7 @@ button.btn{border:0;color:#fff;font:inherit;font-weight:600;cursor:pointer}
 <header><div class="top"><h1>📍 Grönebach · Winterberg · 620 m</h1><button id="refresh" aria-label="Daten aktualisieren" title="Aktualisieren"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7M21 4v5h-5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
 <div class="ico" id="ico">…</div><div class="big" id="temp">–</div><div id="desc">Lade Daten…</div><small id="feels"></small><br><small id="upd" class="mut"></small></header>
 <div id="nowcast"></div>
+<div id="car"></div>
 <div id="warnings"></div>
 <section class="card"><h2>Aktuell · Kahler Asten</h2><div id="obs" class="pol"></div></section>
 <section class="card"><h2>Aktuell · Grönebach (Modell)</h2><div id="pollen" class="pol"></div><div class="grid" id="now"></div></section>
@@ -162,7 +163,7 @@ button.btn{border:0;color:#fff;font:inherit;font-weight:600;cursor:pointer}
 <script>
 // ===== EINSTELLUNGEN – hier darfst du ändern =====
 const LAT = 51.2296, LON = 8.5605, HOEHE = 620;
-const VERSION = "2026-12-10.4";
+const VERSION = "2026-12-10.7";
 // Webcams: Beispiel (ohne // davor einfügen): {name:"Kahler Asten", bild:"https://…/bild.jpg", link:"https://…"}
 // "bild" nur eintragen, wenn der Betreiber die Einbindung erlaubt; sonst nur "link" (öffnet die Seite).
 const WEBCAMS = [
@@ -259,7 +260,7 @@ async function main(){lastRun=Date.now();
   const base=`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&elevation=${HOEHE}&timezone=Europe%2FBerlin&wind_speed_unit=kmh`;
   try{
     const [m,c]=await Promise.all([
-      get(base+"&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,cloud_cover,precipitation,dew_point_2m,is_day&past_hours=24&hourly=sunshine_duration,temperature_2m,apparent_temperature,visibility,pressure_msl,precipitation,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation_probability,weather_code,snow_depth,freezing_level_height,snowfall,snowfall_height&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,sunshine_duration,wind_gusts_10m_max,uv_index_max,sunrise,sunset,precipitation_probability_max&forecast_days=7"),
+      get(base+"&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,cloud_cover,precipitation,dew_point_2m,is_day&past_hours=24&hourly=sunshine_duration,temperature_2m,apparent_temperature,visibility,pressure_msl,precipitation,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation_probability,weather_code,snow_depth,freezing_level_height,snowfall,snowfall_height,dew_point_2m,cloud_cover&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,sunshine_duration,wind_gusts_10m_max,uv_index_max,sunrise,sunset,precipitation_probability_max&forecast_days=7"),
       get(base+"&hourly=temperature_2m,precipitation&models=icon_d2,ecmwf_ifs025&forecast_days=3").catch(()=>null)
     ]);
     render(m);chart(m,c);clearTimeout(retryT);
@@ -300,7 +301,39 @@ function winter(m){
   $("snow").innerHTML=[["Schneehöhe",cm==null?"–":r(cm)+" cm"],["Neuschnee 24 h",f1(n24)],["Neuschnee 72 h",f1(n72)],["Neuschnee 7 Tage",f1(sum(168))],["Schneefallgrenze",sh==null?"–":r(sh)+" m"]]
     .map(([a,b])=>`<div><b>${b}</b><span>${a}</span></div>`).join("");
 }
+// ===== Auto-Hinweis: Kratzen oder Schnee räumen? =====
+// Ab 18 Uhr für morgen früh, bis 9 Uhr für heute früh. Schnee zählt ab 18 Uhr, Frost ab 22 Uhr bis zur Abfahrt.
+const ABFAHRT=7;
+function carHint(H,now){
+  const loc=new Date(now+tzOff(now)),h=loc.getUTCHours();
+  if(h>=9&&h<18)return null;
+  const day=new Date(loc.getTime()+(h>=18?864e5:0)).toISOString().slice(0,10),
+    go=bt(`${day}T${String(ABFAHRT).padStart(2,"0")}:00`),T=H.time.map(bt),
+    idx=hrs=>T.map((t,i)=>i).filter(i=>T[i]>go-hrs*36e5&&T[i]<=go),
+    eve=idx(ABFAHRT+6),night=idx(ABFAHRT+3),end=T.indexOf(go);
+  if(end<0||H.temperature_2m[end]==null)return null;
+  const t7=H.temperature_2m[end],val=(k,i)=>H[k]?.[i],
+    tmin=Math.min(...night.map(i=>H.temperature_2m[i]).filter(x=>x!=null)),
+    snow=eve.reduce((a,i)=>a+(val("snowfall",i)||0),0),
+    glaze=eve.some(i=>[56,57,66,67].includes(val("weather_code",i)))&&t7<=1,
+    wetIce=eve.some(i=>(val("precipitation",i)||0)>=.2&&!val("snowfall",i))&&t7<=0,
+    clear=night.some(i=>{const t=H.temperature_2m[i],d=val("dew_point_2m",i),c=val("cloud_cover",i),w=val("wind_speed_10m",i);
+      return t<=3&&d!=null&&d<=0&&c!=null&&c<40&&w!=null&&w<12});
+  const when=h>=18?"morgen früh":"heute früh",res=(icon,text,extra)=>({icon,text,extra});
+  if(glaze)return res("🧊",`Achtung, ${when} droht Eis am Auto und Glätte auf der Straße.`,"");
+  if(snow>=.3&&t7<=2){const frost=tmin<=0;
+    return res("❄️",`Du wirst ${when} das Auto von Schnee befreien${frost?" und kratzen":""} müssen.`,`Ca. ${r(snow,1)} cm Neuschnee.`)}
+  if(t7<=0||wetIce||(tmin<=-.5&&t7<=1))return res("🥶",`Du wirst ${when} kratzen müssen.`,"");
+  if(clear)return res("🥶",`Du wirst ${when} wahrscheinlich kratzen müssen.`,"Klare, ruhige Nacht: Dein Auto kühlt draußen stärker aus als die Luft.");
+  if(tmin<=1)return res("🌡️",`Vielleicht musst du ${when} kratzen.`,"");
+  return null;
+}
+function carRender(H){
+  const c=carHint(H,Date.now());
+  $("car").innerHTML=c?`<div class="nc" role="status"><span style="font-size:2rem">${c.icon}</span><div><b>${c.text}</b>${c.extra?`<br><small>${c.extra}</small>`:""}</div></div>`:"";
+}
 function render(m){
+  carRender(m.hourly);
   homeM=m;
   rose(m);
   winter(m);

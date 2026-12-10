@@ -28,6 +28,8 @@ Amtliche Warnungen, Messwerte vom Kahlen Asten, Wintersport-Überblick, Dieselpr
 
 **Bibliotheken:** Wird in der `index.html` eine Bibliotheks-Version geändert, die Adresse auch in `sw.js` bei `const LIBS` anpassen.
 
+**Auto-Hinweis:** Die Abfahrtszeit steht bei `const ABFAHRT` (volle Stunde zwischen 5 und 8).
+
 ## Etwas rückgängig machen
 Datei bei GitHub öffnen, oben rechts auf **History** klicken, die gewünschte ältere Version wählen, dort auf die drei Punkte und **View file** bzw. **Download raw file**. Alte Datei hochladen und mit **Commit changes** speichern.
 
