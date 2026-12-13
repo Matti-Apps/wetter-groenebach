@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/satellite.js@5.0.0/dist/satellite.min.js"></script>
 <style>
 :root{--bg1:#2f72b8;--bg2:#4076a3;--card:rgba(10,25,55,.32);--tx:#fff;--mut:rgba(255,255,255,.86)}
 @media(prefers-color-scheme:dark){:root{--card:rgba(0,0,0,.28)}}
@@ -82,6 +83,7 @@ a{color:#fff}small,.mut{color:var(--mut);font-size:.8rem}
 .mapctr a{display:flex!important;align-items:center;justify-content:center}
 .pol:empty{display:none}
 .obsg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px 12px;margin:8px 0 4px}.obsg b{font-size:1rem;font-weight:500}.obsrow{margin-top:6px}.obsrow:first-of-type{margin-top:4px}
+#eonet .fr,#iss .fr{padding:9px 0;border-top:1px solid rgba(255,255,255,.18)}
 #diesel .fr{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 8px;border-top:1px solid rgba(255,255,255,.18)}
 #diesel .fr small{display:block;line-height:1.35}
 #diesel .fr .t{font-size:1.25rem;font-weight:500;font-variant-numeric:tabular-nums}
@@ -121,17 +123,17 @@ button.btn{border:0;color:#fff;font:inherit;font-weight:600;cursor:pointer}
 <body>
 <main>
 <header><div class="top"><h1>📍 Grönebach · Winterberg · 620 m</h1><button id="refresh" aria-label="Daten aktualisieren" title="Aktualisieren"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7M21 4v5h-5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
-<div class="ico" id="ico">…</div><div class="big" id="temp">–</div><div id="desc">Lade Daten…</div><small id="feels"></small><br><small id="live" class="mut" style="display:block"></small><small id="upd" class="mut"></small></header>
+<div class="ico" id="ico">…</div><div class="big" id="temp">–</div><div id="desc">Lade Daten…</div><small id="feels"></small><br><small id="live" class="mut" style="display:block"></small><details class="info" id="liveinfo" hidden><summary>ⓘ Was heißt Live-Einschätzung?</summary><small>Symbol und Wetterlage werden aus aktuellen Messungen geschätzt: Niederschlag per Radar, Sonne per Satellit und Station Kahler Asten (nachts Bewölkung, notfalls aus dem Modell). Die Temperatur stammt aus dem Modell. „Sicherheit“ zeigt, wie eindeutig die Daten sind.</small></details><small id="upd" class="mut"></small></header>
 <div id="nowcast"></div>
 <div id="car"></div>
 <div id="warnings"></div>
-<section class="card"><h2>Aktuell · Kahler Asten</h2><div id="obs" class="pol"></div></section>
 <section class="card"><h2>Aktuell · Grönebach (Modell)</h2><div id="pollen" class="pol"></div><div class="grid" id="now"></div></section>
+<section class="card"><h2>Aktuell · Kahler Asten</h2><div id="obs" class="pol"></div></section>
 <section class="card"><h2>Nächste 24 Stunden</h2><div class="scroll" id="hours"></div></section>
 <section class="card"><h2>7 Tage</h2><div id="days"></div></section>
 <section class="card"><h2>Konsens-Prognose (2 Modelle)</h2><div class="grid" id="consum"></div><canvas id="cons" role="img" aria-label="Liniendiagramm: Temperaturverlauf der Modelle ICON-D2 und ECMWF sowie ihr Mittelwert für die nächsten 48 Stunden" style="margin-top:12px"></canvas><details class="info"><summary>ⓘ Info</summary><small>Gelb = DWD ICON-D2, grün = ECMWF, weiß = Mittelwert beider Modelle. Die Fläche dazwischen zeigt die Unsicherheit: Je schmaler, desto einiger sind sich die Modelle. Die helle Linie bei 0 ° markiert die Frostgrenze.</small></details></section>
 <section class="card"><h2>Temperaturen je Stunde</h2><details><summary>Stundentabelle anzeigen</summary><small id="twhint" hidden>Seitlich wischen für Niederschlag und Wind →</small><div class="twrap"><div class="tw" tabindex="0" role="region" aria-label="Stundentabelle, seitlich scrollbar"><table id="ttab"></table></div></div><button class="btn" id="ttmore" type="button" aria-expanded="false">Weitere 24 Stunden anzeigen</button><details class="info"><summary>ⓘ Info</summary><small>Temperatur und Niederschlag (mm pro Stunde, „–“ = kein Niederschlag) als Konsens, d. h. Mittelwert der Modelle · Symbol, gefühlte Temperatur und Wind aus dem Hauptmodell · der Pfeil zeigt, in welche Richtung der Wind weht.</small></details></details></section>
-<section class="card"><h2>Niederschlag (48 h)</h2><canvas id="rain" role="img" aria-label="Balkendiagramm: Niederschlag pro Stunde in den nächsten 48 Stunden, getrennt nach Regen, Schneeregen und Schnee"></canvas><details class="info"><summary>ⓘ Info</summary><small>Mittel aus ICON-D2 und ECMWF · Farbe = Art des Niederschlags laut Hauptmodell (blau Regen, violett Schneeregen, weiß Schnee).</small></details></section>
+<section class="card"><h2>Niederschlag (48 h)</h2><canvas id="rain" role="img" aria-label="Balkendiagramm: Niederschlag pro Stunde in den nächsten 48 Stunden, getrennt nach Regen, Schneeregen und Schnee"></canvas><details class="info"><summary>ⓘ Info</summary><small>Mittel aus ICON-D2 und ECMWF · Farbe = Art des Niederschlags laut Hauptmodell (blau Regen, violett Schneeregen, weiß Schnee). Gelbe Striche verbinden die Uhrzeit mit ihrem Balken, weiße senkrechte Linien markieren den Tageswechsel.</small></details></section>
 <section class="card"><h2>⛷️ Wintersport &amp; Schnee</h2><div id="wintersum" class="pol"></div><div class="grid" id="snow"></div><details class="info"><summary>ⓘ Info</summary><small>Modellwerte für Grönebach (620 m), keine Pistenmeldung – Liftbetrieb und Pistenzustand bitte beim Betreiber prüfen. Schneefallgrenze: Höhe, ab der Niederschlag als Schnee fällt.</small></details></section>
 <section class="card"><h2>Niederschlagsradar</h2><div id="rnow"></div><div class="rsw" role="group" aria-label="Kartenausschnitt"><button type="button" id="rreg" aria-pressed="true">Region</button><button type="button" id="reu" aria-pressed="false">Europa</button></div><div class="rsw" id="rsub" role="group" aria-label="Europa-Ansicht" style="display:none"><button type="button" id="rpast" aria-pressed="true">Radar (2 Std.)</button><button type="button" id="rfc" aria-pressed="false">Vorhersage (3 Tage)</button></div><div id="map" role="region" aria-label="Niederschlagsradar-Karte"></div>
 <div class="rleg" aria-hidden="true"><span>schwacher Niederschlag</span><i></i><span>Starkregen / Hagel</span></div>
@@ -140,6 +142,8 @@ button.btn{border:0;color:#fff;font:inherit;font-weight:600;cursor:pointer}
 <small id="rinfo"></small></section>
 <section class="card"><h2>Windrose</h2><div class="rose"><div id="rose"></div><div id="rosetxt"></div></div></section>
 <section class="card"><h2>Sonne &amp; Mond</h2><div class="grid" id="sun"></div><div class="moon" id="moon"></div></section>
+<section class="card"><h2>🛰️ ISS über Grönebach</h2><div id="iss"></div><details class="info"><summary>ⓘ Info</summary><small>Überflüge, bei denen die Raumstation mit bloßem Auge als heller, ruhig wandernder Punkt zu sehen ist (bei klarem Himmel). Die Zeiten sind berechnet und können sich nach Bahnmanövern verschieben. Bahndaten: CelesTrak, höchstens alle 2 Stunden neu geladen.</small></details></section>
+<section class="card"><h2>🌍 Naturereignisse in Europa</h2><div id="eonet"></div><details class="info"><summary>ⓘ Info</summary><small>Offene Ereignisse der letzten 30 Tage aus NASA EONET, die nächstgelegenen zuerst (Entfernung von Grönebach, Titel auf Englisch). Die Liste ist nicht vollständig und keine Warnung.</small></details></section>
 <section class="card cams"><h2>Webcams</h2>
 <div id="panomax"><iframe id="pmx" title="Panomax-Webcam Winterberg" style="display:block;width:100%;height:220px;border:0" srcdoc="&lt;base target=&quot;_blank&quot;&gt;&lt;body style=&quot;margin:0&quot;&gt;&lt;script type=&quot;text/javascript&quot; src=&quot;https://static.panomax.com/front/thumbnail/js/pmaxthumbnail.js&quot;&gt;&lt;/script&gt;
 &lt;script type=&quot;text/javascript&quot;&gt;if(window.PmaxThumbnail){PmaxThumbnail.place({&quot;instance&quot;:4055334});}&lt;/script&gt;"></iframe></div>
@@ -147,18 +151,20 @@ button.btn{border:0;color:#fff;font:inherit;font-weight:600;cursor:pointer}
 
 <section class="card" id="dieselcard"><h2>⛽ Dieselpreise</h2><div id="diesel"></div><small>Preise: Markttransparenzstelle für Kraftstoffe (MTS-K), bereitgestellt von <a href="https://creativecommons.tankerkoenig.de" target="_blank" rel="noopener">Tankerkönig</a> (CC BY 4.0). Die Preise werden höchstens alle 15 Minuten abgefragt und können kurz hinter dem Zapfsäulenpreis zurückliegen.</small></section>
 <section class="card" id="tripcard"><h2>🚗 Ausflugswetter: wohin heute?</h2><div id="trip"></div><details class="info"><summary>ⓘ Info</summary><small>Bewertet werden Niederschlag, Nebel, Sonne und Temperatur der nächsten 4 Stunden (Modellwerte je Ort). Weitere Strecken werden etwas strenger bewertet, die Fahrzeiten sind Näherungswerte. Die Karte ist nach Eignung sortiert. Das ist eine Orientierung – Straßenverhältnisse wie Glätte oder Schnee bitte selbst prüfen.</small></details></section>
-<p class="mut" id="foot" style="text-align:center">Daten: Open-Meteo (DWD ICON-D2, ECMWF), Brightsky/DWD, Dieselpreise von Tankerkönig/MTS-K (CC BY 4.0), Radar vom <a href="https://www.dwd.de/copyright" target="_blank" rel="noopener">Deutschen Wetterdienst</a> (Europakarte und Ersatz: RainViewer), Karte © OpenStreetMap, Pollen: CAMS über Open-Meteo, Sonne/Mond berechnet mit SunCalc. Keine amtliche Warnung – maßgeblich ist <a href="https://www.dwd.de">dwd.de</a>.<br><span id="stand"></span> · Version <span id="ver"></span></p>
+<p class="mut" id="foot" style="text-align:center">Daten: Open-Meteo (DWD ICON-D2, ECMWF), Brightsky/DWD, Dieselpreise von Tankerkönig/MTS-K (CC BY 4.0), Radar vom <a href="https://www.dwd.de/copyright" target="_blank" rel="noopener">Deutschen Wetterdienst</a> (Europakarte und Ersatz: RainViewer), Karte © OpenStreetMap, Pollen: CAMS über Open-Meteo, Sonne/Mond berechnet mit SunCalc, ISS-Bahndaten von CelesTrak, Naturereignisse von NASA EONET. Keine amtliche Warnung – maßgeblich ist <a href="https://www.dwd.de">dwd.de</a>.<br><span id="stand"></span> · Version <span id="ver"></span></p>
 <!-- Hinweis: Wird die App öffentlich genutzt, braucht sie zusätzlich ein Impressum (Name, Anschrift, Kontakt) und eine eigene Datenschutzerklärung. -->
 <section class="card"><details><summary>Datenschutz &amp; externe Dienste</summary><div class="priv">
-<p>Die App hat keinen eigenen Server und nutzt weder Cookies noch Tracking. Im Browser werden nur der letzte Wetterstand (für die Offline-Anzeige) sowie die App-Dateien und Bibliotheken (Service Worker) zwischengespeichert. Für die Dieselpreise kommen die gefundenen Tankstellen, der Zeitpunkt des letzten Abrufs und ggf. dein eingegebener API-Schlüssel hinzu. Dein Gerätestandort wird nicht abgefragt: Alle Wetterdaten gelten für den festen Ort Grönebach.</p>
+<p>Die App hat keinen eigenen Server und nutzt weder Cookies noch Tracking. Im Browser werden nur der letzte Wetterstand (für die Offline-Anzeige) sowie die App-Dateien und Bibliotheken (Service Worker) zwischengespeichert. Für die Dieselpreise kommen die ISS-Bahndaten, die gefundenen Tankstellen, der Zeitpunkt des letzten Abrufs und ggf. dein eingegebener API-Schlüssel hinzu. Dein Gerätestandort wird nicht abgefragt: Alle Wetterdaten gelten für den festen Ort Grönebach.</p>
 <p>Beim Öffnen der App ruft dein Gerät die folgenden externen Dienste direkt ab. Technisch bedingt erhalten diese dabei deine IP-Adresse und Browser-Angaben:</p>
 <ul>
 <li><b>Open-Meteo</b> – Wetter-, Pollen-, Modell- und Satellitendaten</li>
 <li><b>Bright Sky / Deutscher Wetterdienst</b> – Warnungen, Radarwerte und Messwerte der Stationen</li>
 <li><b>Tankerkönig</b> (MTS-K) – Dieselpreise; dein persönlicher API-Schlüssel (in der App eingegeben oder in der index.html hinterlegt) wird mit jeder Abfrage an Tankerkönig übertragen</li>
 <li><b>Deutscher Wetterdienst</b> – Niederschlagsradar (Europakarte und Ersatz: <b>RainViewer</b>)</li>
+<li><b>NASA EONET</b> – Naturereignisse</li>
+<li><b>CelesTrak</b> – Bahndaten der ISS</li>
 <li><b>OpenStreetMap</b> – Kartenkacheln im Radar</li>
-<li><b>cdnjs (Cloudflare)</b> und <b>jsDelivr</b> – Bibliotheken (Chart.js, Leaflet, SunCalc)</li>
+<li><b>cdnjs (Cloudflare)</b> und <b>jsDelivr</b> – Bibliotheken (Chart.js, Leaflet, SunCalc, satellite.js)</li>
 <li><b>Panomax</b>, <b>sauerland.camera</b>, <b>Foto-Webcam.eu</b>, <b>PanoCloud</b>, <b>YouTube</b> (youtube-nocookie.com) – Webcams; diese Anbieter können eigene Daten verarbeiten, es gelten ihre Datenschutzhinweise</li>
 </ul>
 <p>Dies ist eine allgemeine Information und keine Rechtsberatung.</p>
@@ -168,7 +174,7 @@ button.btn{border:0;color:#fff;font:inherit;font-weight:600;cursor:pointer}
 <script>
 // ===== EINSTELLUNGEN – hier darfst du ändern =====
 const LAT = 51.2296, LON = 8.5605, HOEHE = 620;
-const VERSION = "2026-12-13.7";
+const VERSION = "2026-12-13.14";
 // Webcams: Beispiel (ohne // davor einfügen): {name:"Kahler Asten", bild:"https://…/bild.jpg", link:"https://…"}
 // "bild" nur eintragen, wenn der Betreiber die Einbindung erlaubt; sonst nur "link" (öffnet die Seite).
 const WEBCAMS = [
@@ -251,7 +257,8 @@ const hh=t=>t.slice(11,16);
 const dl=t=>["So","Mo","Di","Mi","Do","Fr","Sa"][new Date(t.slice(0,10)+"T12:00").getDay()]+" "+hh(t);
 // Gemeinsame Diagramm-Optionen: Einheit an der y-Achse, Tooltips mit Einheit, optional hervorgehobene Nulllinie (Frostgrenze)
 const axOpt=(unit,zero)=>({interaction:{mode:"index",intersect:false},
-  plugins:{legend:{labels:{color:"#fff"}},tooltip:{filter:i=>i.parsed.y!=null,callbacks:{label:c=>`${c.dataset.label}: ${r(c.parsed.y,1)} ${unit}`}}},
+  aspectRatio:innerWidth<520?1.3:2.4,   // am Handy höher, damit neben Legende und Achse genug Fläche bleibt
+  plugins:{legend:{labels:{color:"#fff",boxWidth:14}},tooltip:{filter:i=>i.parsed.y!=null,callbacks:{label:c=>`${c.dataset.label}: ${r(c.parsed.y,1)} ${unit}`}}},
   scales:{x:{ticks:{color:"#fff",maxTicksLimit:8,maxRotation:0},grid:{display:false}},
     y:{title:{display:true,text:unit,color:"#fff"},ticks:{color:"#fff"},grid:{color:c=>zero&&c.tick.value===0?"rgba(255,255,255,.8)":"rgba(255,255,255,.15)",lineWidth:c=>zero&&c.tick.value===0?2:1}}}});
 const sky={0:["#1f67b8","#4076a3"],1:["#2f72b8","#4a779e"],2:["#46698f","#60758a"],3:["#566a7c","#687682"],45:["#66727e","#6c737b"],61:["#3e5063","#62778b"],71:["#5c748c","#647684"],95:["#2d3748","#5a6578"]};
@@ -318,8 +325,9 @@ async function live(){
   nowcast();
 }
 function applyLive(){
-  if(!LIVE||Date.now()-LIVE.at>9e5){$("live").textContent="";return}
+  if(!LIVE||Date.now()-LIVE.at>9e5){$("live").textContent="";$("liveinfo").hidden=true;return}
   const L2=LIVE;
+  $("liveinfo").hidden=L2.code==null;
   $("live").textContent=(L2.code==null?(homeM?"Anzeige aus dem Modell":"Keine Live-Einschätzung"):`Live-Einschätzung · Sicherheit ${L2.conf}`)+" · "+L2.info.join(" · ");
   if(L2.code==null)return;
   curSky=L2.code;theme(L2.code,L2.day);$("ico").innerHTML=ic(L2.code,L2.day?1:0);$("desc").textContent=L2.text;
@@ -343,7 +351,7 @@ async function main(){lastRun=Date.now();
     if(s){try{const o=JSON.parse(s);if(nowIdx(o.m.hourly.time)<0)throw 0;render(o.m);chart(o.m,o.c);$("upd").textContent="⚠️ Offline – Stand "+hm(o.t)+" Uhr";$("stand").textContent="⚠️ Offline – letzter Stand: "+new Date(o.t).toLocaleString("de-DE",{timeZone:TZ})}catch(e2){$("desc").textContent="Keine Verbindung.";noData()}}
     else{$("desc").textContent="Daten konnten nicht geladen werden. Bitte später erneut versuchen.";noData()}
   }
-  warnings();webcams();pollen();trips();observed();diesel();
+  warnings();webcams();pollen();trips();observed();diesel();iss();eonet();
 }
 // ===== Wintersport & Schnee: kompakte Zusammenfassung der nächsten 24 Stunden =====
 function winter(m){
@@ -439,6 +447,35 @@ function rose(m){
   const top=cnt.indexOf(Math.max(...cnt)),tot=cnt.reduce((a,b)=>a+b,0)||1,avgAll=sp.reduce((a,b)=>a+b,0)/tot;
   $("rosetxt").innerHTML=`<b style="font-size:1.3rem">Wind aus ${dir(cur)} (${r(cur)}°)</b><br><span class="mut">aktuell ${r(m.current.wind_speed_10m)} km/h</span><br><br>Nächste 24 h:<br>Hauptrichtung <b>${dir(top*45)}</b><br>Ø ${r(avgAll)} km/h · Böen bis ${r(gmax)} km/h<br><details class="info"><summary>ⓘ Info</summary><small>Die Keile zeigen, aus welcher Richtung der Wind in den nächsten 24 h wie oft weht (Länge) und wie stark (Farbe: blau schwach, rot stark). Der weiße Strich zeigt die aktuelle Richtung.</small></details>`;
 }
+// Zeitachse für die 48-h-Diagramme: nur die Stunde im festen Raster (alle 3, 6 oder 12 h), Tageswechsel mit Wochentag,
+// Strich von der Uhrzeit hinauf zum Wert (value liefert null, wenn es keinen gibt). Passt die Optionen an und liefert das Plugin.
+function timeAxis(o,T,value,color,dash=[]){
+  const step=w=>w>=600?3:w>=280?6:12,shown=(i,w)=>+T[i].slice(11,13)%step(w)===0;
+  Object.assign(o.scales.x.ticks,{autoSkip:false,maxRotation:0,padding:4,callback(v){return shown(v,this.chart.width)?T[v].slice(11,13):""}});
+  o.scales.x.title={display:true,text:"Uhrzeit",color:"#fff"};
+  o.scales.y.grace="15%";   // Platz oben für die Wochentage
+  return{id:"timeAxis",afterDatasetsDraw(chart){
+    const {ctx,chartArea:a,scales:{x,y}}=chart,slot=x.getPixelForValue(1)-x.getPixelForValue(0);
+    const line=(px,from,to,col,w,d=[])=>{ctx.strokeStyle=col;ctx.lineWidth=w;ctx.setLineDash(d);ctx.beginPath();ctx.moveTo(px,from);ctx.lineTo(px,to);ctx.stroke()};
+    const days=[0];
+    ctx.save();
+    T.forEach((t,i)=>{
+      if(i&&t.slice(11,13)==="00"){days.push(i);line(x.getPixelForValue(i)-slot/2,a.top,a.bottom,"rgba(255,255,255,.75)",1.5)}
+      if(shown(i,chart.width)){
+        const px=x.getPixelForValue(i),v=value(chart,i);
+        line(px,a.bottom,a.bottom+11,color,1.5);
+        if(v!=null)line(px,a.bottom,y.getPixelForValue(v),color,1.5,dash);
+      }
+    });
+    ctx.fillStyle="#fff";ctx.font="bold 12px "+Chart.defaults.font.family;ctx.textBaseline="top";
+    days.forEach((i,n)=>{
+      const left=i?x.getPixelForValue(i)-slot/2:a.left,right=n+1<days.length?x.getPixelForValue(days[n+1])-slot/2:a.right;
+      const name=dl(T[i]).slice(0,2);
+      if(right-left>=ctx.measureText(name).width+8)ctx.fillText(name,left+4,a.top+1);
+    });
+    ctx.restore();
+  }};
+}
 function cons(c,m){
   const H=c.hourly,k=nowIdx(H.time),M=["icon_d2","ecmwf_ifs025"];   // Konsens nur aus ICON-D2 und ECMWF (GFS bewusst nicht enthalten)
   const mean=[],lo=[],hi=[],spread=[];
@@ -462,10 +499,11 @@ function cons(c,m){
     rows+=`<tr class="${i===0?"now":""}${xc}"><td>${hh(t)}</td><td>${j==null?"":ic(hourCode(W,D,j,W.weather_code[j]),dayAt(t))}</td><td><b>${f1(mean[i])}</b></td><td>${f1(W.apparent_temperature?.[j])}</td>${extra(t)}</tr>`}
   $("ttab").innerHTML='<thead><tr><th>Uhr</th><th></th><th>Temp.<br>°C</th><th>Gefühlt<br>°C</th><th>Niederschl.<br>mm</th><th>Wind<br>km/h</th><th>Richt.</th></tr></thead><tbody>'+rows+'</tbody>';
   const lines=M.map(x=>H["temperature_2m_"+x]?H["temperature_2m_"+x].slice(k,k+48):[]);
-  if(window.Chart)ch.push(new Chart($("cons"),{type:"line",data:{labels:H.time.slice(k,k+48).map(dl),datasets:[
+  const T=H.time.slice(k,k+48),o=axOpt("°C",true),axis=timeAxis(o,T,(chart,i)=>mean[i],"rgba(255,255,255,.7)",[3,3]);
+  if(window.Chart)ch.push(new Chart($("cons"),{type:"line",plugins:[axis],data:{labels:T.map(dl),datasets:[
     {label:"DWD ICON-D2",data:lines[0],borderColor:"#ffd166",borderWidth:2,pointRadius:0,tension:.3},
     {label:"ECMWF",data:lines[1],borderColor:"#06d6a0",borderWidth:2,pointRadius:0,tension:.3,fill:"-1",backgroundColor:"rgba(255,255,255,.22)"},
-    {label:"Konsens (Mittel)",data:mean,borderColor:"#fff",borderWidth:3,pointRadius:0,tension:.3}]},options:axOpt("°C",true)}));
+    {label:"Konsens (Mittel)",data:mean,borderColor:"#fff",borderWidth:3,pointRadius:0,tension:.3}]},options:o}));
 }
 let ch=[];
 function chart(m,c){
@@ -489,7 +527,10 @@ function rainChart(m,c){
     rain.push(a);sleet.push(b);snow.push(s2)});
   const o=axOpt("mm pro Stunde",false);o.scales.x.stacked=true;o.scales.y.stacked=true;
   o.plugins.legend.labels.filter=(it,d)=>d.datasets[it.datasetIndex].data.some(v=>v!=null);
-  ch.push(new Chart($("rain"),{type:"bar",data:{labels:T.map(dl),datasets:[
+  o.scales.y.suggestedMax=1;
+  o.plugins.title={display:![...rain,...sleet,...snow].some(v=>v!=null),text:"Kein Niederschlag in den nächsten 48 Stunden",color:"#fff"};
+  const guides=timeAxis(o,T,(chart,i)=>{const v=chart.data.datasets.reduce((s,d,n)=>s+(chart.isDatasetVisible(n)&&d.data[i]||0),0);return v||null},"#ffd166");
+  ch.push(new Chart($("rain"),{type:"bar",plugins:[guides],data:{labels:T.map(dl),datasets:[
     {label:"Regen",data:rain,backgroundColor:"#7dd3fc"},{label:"Schneeregen",data:sleet,backgroundColor:"#a5b4fc"},{label:"Schnee",data:snow,backgroundColor:"#ffffff"}]},options:o}));
 }
 let pollenAt=0;
@@ -634,6 +675,75 @@ async function diesel(force){
     else if(!el.dataset.ok)el.innerHTML=`<span class="mut">Dieselpreise derzeit nicht abrufbar (${esc(msg==="Failed to fetch"?"Netzwerk oder Browser-Sperre":msg)}).${tkFixed?"":' <a href="#" id="tkreset">Schlüssel ändern</a>'}</span>`,
       (rs=>{if(rs)rs.onclick=ev=>{ev.preventDefault();ls.del("tkKey");ls.del("tkMap");diesel(true)}})($("tkreset"));
   }
+}
+// ===== ISS: sichtbare Überflüge (Bahndaten von CelesTrak, Berechnung im Gerät mit satellite.js) =====
+// CelesTrak aktualisiert alle 2 Stunden und bittet, nicht öfter abzurufen. Der Zeitpunkt jedes Versuchs (auch eines
+// fehlgeschlagenen) wird gespeichert und gilt damit auch nach Neuladen. Nur ohne Netz zählt ein Versuch nicht.
+const ISS_URL="https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=TLE",ISS_LOCK=2*36e5;
+let issMem={},issP=null;
+async function issLoad(){
+  let c=issMem;try{c=JSON.parse(ls.get("iss"))||issMem}catch(e){}
+  if(Date.now()-(c.tried||0)<ISS_LOCK||navigator.onLine===false)return c;
+  c={...c,tried:Date.now()};issMem=c;ls.set("iss",JSON.stringify(c));
+  try{
+    const l=(await get(ISS_URL,1)).split("\n").map(x=>x.trim()),a=l.find(x=>x.startsWith("1 25544")),b=l.find(x=>x.startsWith("2 25544"));
+    if(a&&b){c={tried:c.tried,at:Date.now(),a,b};issMem=c;ls.set("iss",JSON.stringify(c))}
+  }catch(e){}
+  return c;
+}
+// Sichtbar = mindestens 10° über dem Horizont, von der Sonne beschienen und am Boden dunkel (Sonne tiefer als -6°)
+function issPasses(a,b,from,days=7){
+  const S=window.satellite,rec=S.twoline2satrec(a,b),rad=Math.PI/180,obs={latitude:LAT*rad,longitude:LON*rad,height:HOEHE/1000},out=[];
+  let p=null;
+  const close=()=>{if(p&&p.end-p.start>=6e4)out.push(p);p=null};
+  for(let t=from-6e5;t<from+days*864e5;){
+    const d=new Date(t),pos=S.propagate(rec,d).position;if(!pos)break;
+    const look=S.ecfToLookAngles(obs,S.eciToEcf(pos,S.gstime(d))),el=look.elevation/rad;
+    if(el>=10&&SunCalc.getPosition(d,LAT,LON).altitude<-6*rad){
+      // Richtung zur Sonne (Näherung), damit der Erdschatten erkannt wird
+      const n=t/864e5-10957.5,g=(357.528+.9856003*n)*rad,lam=(280.46+.9856474*n+1.915*Math.sin(g)+.02*Math.sin(2*g))*rad,eps=23.439*rad,
+        s=[Math.cos(lam),Math.cos(eps)*Math.sin(lam),Math.sin(eps)*Math.sin(lam)],dot=pos.x*s[0]+pos.y*s[1]+pos.z*s[2],
+        lit=dot>0||Math.hypot(pos.x-dot*s[0],pos.y-dot*s[1],pos.z-dot*s[2])>6378;
+      if(lit){const az=look.azimuth/rad;if(!p)p={start:t,from:az,max:el};p.end=t;p.to=az;p.max=Math.max(p.max,el)}else close();
+    }else close();
+    t+=el>-5?1e4:6e4;   // weit unter dem Horizont genügen Minutenschritte
+  }
+  close();
+  return out.filter(x=>x.end>Date.now());
+}
+async function iss(){
+  const el=$("iss"),say=t=>el.innerHTML=`<span class="mut">${t}</span>`;
+  if(!window.satellite||!window.SunCalc)return say("ISS-Berechnung nicht verfügbar.");
+  const c=await(issP||(issP=issLoad().finally(()=>{issP=null})));
+  if(!c.a||Date.now()-c.at>5*864e5)return say("Keine aktuellen Bahndaten. Ein neuer Versuch ist frühestens 2 Stunden nach dem letzten möglich.");
+  try{
+    const list=issPasses(c.a,c.b,Date.now()).slice(0,5),H=homeM?.hourly;
+    const rows=list.map(x=>{
+      const i=H?H.time.findIndex(t=>Math.abs(bt(t)-x.start)<=18e5):-1,cc=i<0?null:H.cloud_cover?.[i],
+        day=new Date(x.start).toLocaleDateString("de-DE",{timeZone:TZ,weekday:"short",day:"numeric",month:"numeric"});
+      return `<div class="fr"><div><b>${day}, ${hm(x.start)} Uhr</b><br><small>${Math.round((x.end-x.start)/6e4)} Min. · ${dir(x.from)===dir(x.to)?`im ${dir(x.from)}`:`von ${dir(x.from)} nach ${dir(x.to)}`} · bis ${Math.round(x.max)}° hoch${cc==null?"":` · Bewölkung\u00a0${r(cc)}\u00a0%`}</small></div></div>`}).join("");
+    el.innerHTML=(rows||'<span class="mut">In den nächsten 7 Tagen ist die ISS von Grönebach aus nicht sichtbar.</span>')+`<br><small>Bahndaten geladen: ${new Date(c.at).toLocaleString("de-DE",{timeZone:TZ,weekday:"short",hour:"2-digit",minute:"2-digit"})} Uhr</small>`;
+  }catch(e){say("ISS-Überflüge konnten nicht berechnet werden.")}
+}
+// ===== Naturereignisse: NASA EONET (ohne API-Schlüssel), Ausschnitt Europa und Umgebung =====
+const EONET="https://eonet.gsfc.nasa.gov/api/v3/events?status=open&days=30&bbox=-31,72,45,30";   // bbox: West,Nord,Ost,Süd
+const EOCAT={wildfires:["🔥","Waldbrand"],severeStorms:["🌀","Sturm"],volcanoes:["🌋","Vulkan"],earthquakes:["🌍","Erdbeben"],floods:["🌊","Überschwemmung"],seaLakeIce:["🧊","Meereis / Eisberg"],snow:["❄️","Schnee"],dustHaze:["🌫️","Staub / Dunst"],drought:["🏜️","Dürre"],landslides:["⛰️","Erdrutsch"],tempExtremes:["🌡️","Extreme Temperatur"]};
+const km=(lat,lon)=>{const q=Math.PI/180,a=Math.sin((lat-LAT)*q/2)**2+Math.cos(LAT*q)*Math.cos(lat*q)*Math.sin((lon-LON)*q/2)**2;return 12742*Math.asin(Math.sqrt(a))};
+let eonetAt=0;
+async function eonet(){
+  const el=$("eonet");
+  if(Date.now()-eonetAt<36e5)return;
+  try{
+    const list=((await get(EONET)).events||[]).map(e=>{
+      const g=e.geometry?.[e.geometry.length-1];let c=g?.coordinates;
+      while(Array.isArray(c?.[0]))c=c[0];   // Flächen: erster Eckpunkt genügt für die Entfernung
+      return c&&{e,date:Date.parse(g.date),dist:km(c[1],c[0])}}).filter(Boolean).sort((a,b)=>a.dist-b.dist).slice(0,5);
+    eonetAt=Date.now();
+    el.innerHTML=(list.map(({e,date,dist})=>{
+      const [ico,name]=EOCAT[e.categories?.[0]?.id]||["⚠️","Ereignis"],url=e.sources?.[0]?.url;
+      return `<div class="fr"><b>${ico} ${name} · ca. ${r(Math.round(dist/10)*10)} km</b><br><small>${esc(e.title)} · Stand ${new Date(date).toLocaleDateString("de-DE",{timeZone:TZ,day:"numeric",month:"numeric"})}${/^https:\/\//.test(url)?` · <a href="${esc(url)}" target="_blank" rel="noopener">Quelle</a>`:""}</small></div>`}).join("")
+      ||'<span class="mut">Zurzeit meldet EONET kein offenes Ereignis in Europa und Umgebung.</span>');
+  }catch(e){if(!el.querySelector(".fr"))el.innerHTML='<span class="mut">Naturereignisse derzeit nicht abrufbar.</span>'}
 }
 // ===== Ausflugswetter: Grönebach im Vergleich zur Umgebung =====
 // min = Fahrzeit ab Grönebach in Minuten (fließt in die Bewertung ein: je 30 Min. Fahrt ein Punkt Abzug)
@@ -893,7 +1003,11 @@ function refreshAll(){const b=$("refresh");b.classList.add("spin");Promise.allSe
 $("refresh").onclick=refreshAll;
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-lastRun>3e5)refreshAll()});
 if(!playing)$("play").textContent="▶";
-refreshAll();setInterval(main,6e5);setInterval(sunmoon,6e5);setInterval(radar,3e5);setInterval(live,3e5);
+refreshAll();
+// Nur abrufen, solange die App sichtbar ist (spart Akku und Daten); beim Zurückkehren wird oben neu geladen
+const every=(f,ms)=>setInterval(()=>{if(!document.hidden)f()},ms);
+every(main,6e5);every(sunmoon,6e5);every(radar,3e5);every(live,3e5);
+window.addEventListener("online",refreshAll);   // nach einem Funkloch sofort aktualisieren
 if("serviceWorker"in navigator){
   // Version in der Adresse: Ändert sich VERSION, lädt der Browser den Service Worker neu und räumt alte Zwischenspeicher auf.
   const had=!!navigator.serviceWorker.controller;let rl=false;
