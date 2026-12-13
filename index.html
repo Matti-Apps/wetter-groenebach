@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wetter Grönebach</title>
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#2b6cb0">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -166,7 +168,7 @@ button.btn{border:0;color:#fff;font:inherit;font-weight:600;cursor:pointer}
 <script>
 // ===== EINSTELLUNGEN – hier darfst du ändern =====
 const LAT = 51.2296, LON = 8.5605, HOEHE = 620;
-const VERSION = "2026-12-13.5";
+const VERSION = "2026-12-13.7";
 // Webcams: Beispiel (ohne // davor einfügen): {name:"Kahler Asten", bild:"https://…/bild.jpg", link:"https://…"}
 // "bild" nur eintragen, wenn der Betreiber die Einbindung erlaubt; sonst nur "link" (öffnet die Seite).
 const WEBCAMS = [
@@ -262,7 +264,7 @@ function theme(code,isDay){
 }
 async function get(url,txt){const c=new AbortController(),t=setTimeout(()=>c.abort(),12e3);try{const res=await fetch(url,{signal:c.signal});if(!res.ok)throw new Error(res.status);return txt?await res.text():await res.json()}finally{clearTimeout(t)}}
 // ===== Live-Lage: Radar + Satellit + Station Kahler Asten =====
-let LIVE=null;
+let LIVE=null,modelAt=0;
 async function liveRadar(now){
   const iso=t=>new Date(t).toISOString().slice(0,19)+"Z";
   const a=await get(`https://api.brightsky.dev/radar?lat=${LAT}&lon=${LON}&distance=1000&format=plain&date=${iso(now-30*6e4)}&last_date=${iso(now)}`);
@@ -307,7 +309,7 @@ function judge({elev,rad,sat,st,temp,mcode,mcloud}){
 }
 async function live(){
   const now=Date.now(),[rad,sat,o]=await Promise.all([liveRadar(now).catch(()=>null),liveSat(now).catch(()=>null),obsStation().catch(()=>null)]);
-  const w=o&&now-Date.parse(o.w.timestamp)<90*6e4?o.w:null,n=homeM&&now-lastRun<9e5?homeM.current:null,
+  const w=o&&now-Date.parse(o.w.timestamp)<90*6e4?o.w:null,n=homeM&&now-modelAt<9e5?homeM.current:null,
     elev=window.SunCalc?SunCalc.getPosition(new Date(now),LAT,LON).altitude*180/Math.PI:(n?.is_day?10:-10),
     res=judge({elev,rad,sat,temp:n?.temperature_2m,mcode:n?.weather_code,mcloud:n?.cloud_cover,
       st:w&&{sun:w.sunshine_30,cc:w.cloud_cover,vis:w.visibility,rain:w.precipitation_30}});
@@ -318,11 +320,13 @@ async function live(){
 function applyLive(){
   if(!LIVE||Date.now()-LIVE.at>9e5){$("live").textContent="";return}
   const L2=LIVE;
-  $("live").textContent=(L2.code==null?"Anzeige aus dem Modell":`Live-Einschätzung · Sicherheit ${L2.conf}`)+" · "+L2.info.join(" · ");
+  $("live").textContent=(L2.code==null?(homeM?"Anzeige aus dem Modell":"Keine Live-Einschätzung"):`Live-Einschätzung · Sicherheit ${L2.conf}`)+" · "+L2.info.join(" · ");
   if(L2.code==null)return;
   curSky=L2.code;theme(L2.code,L2.day);$("ico").innerHTML=ic(L2.code,L2.day?1:0);$("desc").textContent=L2.text;
   const first=document.querySelector("#hours .h i");if(first)first.innerHTML=ic(L2.code,L2.day?1:0);
 }
+// Ladebalken durch Hinweis ersetzen; der nächste erfolgreiche Abruf überschreibt ihn
+function noData(){["now","hours","days","consum"].forEach(i=>{if(!$(i).innerHTML)$(i).innerHTML='<span class="mut">Gerade nicht verfügbar.</span>'})}
 async function main(){lastRun=Date.now();
   const base=`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&elevation=${HOEHE}&timezone=Europe%2FBerlin&wind_speed_unit=kmh`;
   try{
@@ -330,14 +334,14 @@ async function main(){lastRun=Date.now();
       get(base+"&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,cloud_cover,precipitation,dew_point_2m,is_day&past_hours=24&hourly=sunshine_duration,temperature_2m,apparent_temperature,visibility,pressure_msl,precipitation,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation_probability,weather_code,snow_depth,freezing_level_height,snowfall,snowfall_height,dew_point_2m,cloud_cover&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,sunshine_duration,wind_gusts_10m_max,uv_index_max,sunrise,sunset,precipitation_probability_max&forecast_days=7"),
       get(base+"&hourly=temperature_2m,precipitation&models=icon_d2,ecmwf_ifs025&forecast_days=3").catch(()=>null)
     ]);
-    render(m);chart(m,c);clearTimeout(retryT);
+    modelAt=Date.now();render(m);chart(m,c);clearTimeout(retryT);
     try{localStorage.setItem("wx",JSON.stringify({m,c,t:Date.now()}))}catch(e2){}
     $("upd").textContent="Stand "+hm(Date.now())+" Uhr";$("stand").textContent="Stand: "+new Date().toLocaleTimeString("de-DE",{timeZone:TZ,hour:"2-digit",minute:"2-digit"})+" Uhr";
   }catch(e){
     clearTimeout(retryT);retryT=setTimeout(main,3e4);
     let s=null;try{s=localStorage.getItem("wx")}catch(e2){}
-    if(s){try{const o=JSON.parse(s);if(nowIdx(o.m.hourly.time)<0)throw 0;render(o.m);chart(o.m,o.c);$("upd").textContent="⚠️ Offline – Stand "+hm(o.t)+" Uhr";$("stand").textContent="⚠️ Offline – letzter Stand: "+new Date(o.t).toLocaleString("de-DE",{timeZone:TZ})}catch(e2){$("desc").textContent="Keine Verbindung."}}
-    else $("desc").textContent="Daten konnten nicht geladen werden. Bitte später erneut versuchen.";
+    if(s){try{const o=JSON.parse(s);if(nowIdx(o.m.hourly.time)<0)throw 0;render(o.m);chart(o.m,o.c);$("upd").textContent="⚠️ Offline – Stand "+hm(o.t)+" Uhr";$("stand").textContent="⚠️ Offline – letzter Stand: "+new Date(o.t).toLocaleString("de-DE",{timeZone:TZ})}catch(e2){$("desc").textContent="Keine Verbindung.";noData()}}
+    else{$("desc").textContent="Daten konnten nicht geladen werden. Bitte später erneut versuchen.";noData()}
   }
   warnings();webcams();pollen();trips();observed();diesel();
 }
@@ -506,7 +510,9 @@ async function pollen(){
 // Die Station wird einmal per Namen in der Umgebung gesucht (Bright Sky "sources") und dann einzeln abgefragt.
 const OBS={label:"Kahler Asten",lat:51.18,lon:8.49,max:6000,rx:/kahler asten/i};
 let obsS=null;
-async function obsStation(){
+let obsP=null;   // gleichzeitige Aufrufe (Messwerte + Live-Lage) teilen sich eine Abfrage
+function obsStation(){return obsP||(obsP=obsFetch().finally(()=>{obsP=null}))}
+async function obsFetch(){
   if(obsS&&obsS.none&&Date.now()-obsS.none<216e5)return null;   // laut Suche nicht vorhanden: 6 Std. nicht erneut suchen
   if(!obsS||obsS.none){
     const a=await get(`https://api.brightsky.dev/current_weather?lat=${OBS.lat}&lon=${OBS.lon}&max_dist=${OBS.max}`),src=(a.sources||[]).find(x=>OBS.rx.test(x.station_name||""));
@@ -735,7 +741,8 @@ async function nowcast(){
       else{const m=mn(Math.max(now,T[i]-Q)-now),k=kind(i);ico=ic(k==="Schnee"?71:61);txt=m<=5?`${st(i)} ${k} setzt gleich ein`:`${st(i)} ${k} beginnt in ca. ${fm(m)}`}
     }
     if(LIVE&&now-LIVE.at<9e5){
-      if(LIVE.wet&&!wet(k0)&&!cw){ico=ic(61);txt="Laut Radar gerade Niederschlag – im Modell noch nicht enthalten"}
+      if(LIVE.wet&&!wet(k0)&&LIVE.code!=null){ico=ic(LIVE.code);txt=`${LIVE.text} – laut Radar`}
+      else if(LIVE.wet===false&&!wet(k0)&&cw){ico=ic(3);txt="Laut Radar trocken – höchstens feiner Niesel möglich"}
       else if(LIVE.wet===false&&wet(k0)){ico=ic(3);txt="Laut Radar gerade trocken – das Modell erwartet Niederschlag"}
     }
     el.innerHTML=`<div class="nc">${ico}<div><b>${txt}</b><br><small>15-Minuten-Prognose · Stand ${hm(now)} Uhr</small></div></div>`;
@@ -886,7 +893,7 @@ function refreshAll(){const b=$("refresh");b.classList.add("spin");Promise.allSe
 $("refresh").onclick=refreshAll;
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-lastRun>3e5)refreshAll()});
 if(!playing)$("play").textContent="▶";
-refreshAll();setInterval(main,6e5);setInterval(sunmoon,6e5);setInterval(radar,3e5);setInterval(nowcast,3e5);setInterval(live,3e5);
+refreshAll();setInterval(main,6e5);setInterval(sunmoon,6e5);setInterval(radar,3e5);setInterval(live,3e5);
 if("serviceWorker"in navigator){
   // Version in der Adresse: Ändert sich VERSION, lädt der Browser den Service Worker neu und räumt alte Zwischenspeicher auf.
   const had=!!navigator.serviceWorker.controller;let rl=false;

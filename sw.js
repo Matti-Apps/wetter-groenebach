@@ -1,6 +1,6 @@
 /* Service Worker für die Wetter-App
  * - index.html und Manifest: immer zuerst aus dem Netz (damit Updates sofort ankommen), ohne Netz aus dem Zwischenspeicher
- * - Bibliotheken (Chart.js, Leaflet, SunCalc): einmal laden, danach auch offline verfügbar (im Hintergrund aktualisiert)
+ * - Bibliotheken (Chart.js, Leaflet, SunCalc): einmal laden, danach auch offline verfügbar
  * - Wetter-APIs, Radar, Karten und Webcams werden NICHT zwischengespeichert (die App hält den letzten Wetterstand selbst vor)
  * Die Version kommt aus der Adresse (sw.js?v=...). Ändert sich VERSION in der index.html, wird dieser Worker neu installiert
  * und alte Zwischenspeicher werden gelöscht.
@@ -11,7 +11,9 @@ const LIB_CACHE = "wetter-libs-2";
 
 // Lädt eine Bibliothek mit prüfbarem Status, damit keine Fehlerseite im Zwischenspeicher landet
 const loadLib = (cache, url) => fetch(url, { mode: "cors", credentials: "omit" })
-  .then(res => { if (res.ok) cache.put(url, res.clone()); return res; });
+  .then(async res => { if (res.ok) await cache.put(url, res.clone()).catch(() => {}); return res; });
+// Weitergeleitete Antworten darf der Browser beim Seitenaufruf nicht aus dem Speicher verwenden: neu verpacken
+const clean = async res => res.redirected ? new Response(await res.blob(), { status: res.status, headers: res.headers }) : res;
 const SHELL = ["./", "index.html", "manifest.webmanifest"];
 // Muss zu den <script>- und <link>-Adressen in der index.html passen
 const LIBS = [
@@ -25,7 +27,7 @@ const LIB_HOSTS = ["cdnjs.cloudflare.com", "cdn.jsdelivr.net"];
 self.addEventListener("install", e => {
   e.waitUntil(
     caches.open(SHELL_CACHE)
-      .then(c => Promise.all(SHELL.map(u => c.add(new Request(u, { cache: "reload" })).catch(() => {}))))
+      .then(c => Promise.all(SHELL.map(u => fetch(u, { cache: "reload" }).then(async r => { if (r.ok) await c.put(u, await clean(r)); }).catch(() => {}))))
       .then(() => caches.open(LIB_CACHE))
       .then(c => Promise.all(LIBS.map(u => c.match(u).then(hit => hit || loadLib(c, u)).catch(() => {}))))
       .then(() => self.skipWaiting())
@@ -51,31 +53,37 @@ self.addEventListener("fetch", e => {
   const own = url.origin === self.location.origin;
   const isShell = own && (req.mode === "navigate" || /(^|\/)(index\.html|manifest\.webmanifest)?$/.test(url.pathname));
   if (isShell) {
+    const key = url.origin + url.pathname;   // ohne ?…, damit je Datei nur ein Stand gespeichert wird
+    let saved = Promise.resolve();
     const net = fetch(req, { cache: "no-cache" }).then(res => {
-      if (res.ok) { const copy = res.clone(); caches.open(SHELL_CACHE).then(c => c.put(req, copy)); }
+      if (res.ok) {
+        const copy = res.clone();
+        saved = caches.open(SHELL_CACHE).then(async c => c.put(key, await clean(copy)));
+      }
       return res;
     });
-    const cached = async () => (await caches.match(req, { ignoreSearch: true }))
-      || (req.mode === "navigate" ? (await caches.match("index.html")) || (await caches.match("./")) : undefined);
+    const cached = async () => {
+      const c = await caches.open(SHELL_CACHE);
+      return (await c.match(key, { ignoreSearch: true }))
+        || (req.mode === "navigate" ? (await c.match("index.html")) || (await c.match("./")) : undefined);
+    };
     // Bei sehr schlechtem Netz nach 4 Sekunden den gespeicherten Stand zeigen
     const slow = new Promise(ok => setTimeout(ok, 4000)).then(cached);
+    // Serverfehler (500, 503 …): lieber den gespeicherten Stand als eine Fehlerseite
+    const good = net.then(async res => (res.status >= 500 && await cached()) || res);
     e.respondWith(
-      Promise.race([net, slow.then(hit => hit || net)])
+      Promise.race([good, slow.then(hit => hit || good)])
         .catch(async () => (await cached()) || Response.error())
     );
-    e.waitUntil(net.catch(() => {}));
+    e.waitUntil(net.then(() => saved).catch(() => {}));
     return;
   }
 
-  // Bibliotheken: Zwischenspeicher zuerst, im Hintergrund aktualisieren
+  // Bibliotheken: feste Versionsnummern ändern sich nie, deshalb nur beim ersten Mal laden
   if (LIB_HOSTS.includes(url.hostname)) {
     e.respondWith(
       caches.open(LIB_CACHE).then(cache =>
-        cache.match(req.url).then(hit => {
-          const net = loadLib(cache, req.url).catch(() => hit || Response.error());
-          return hit || net;
-        })
-      )
+        cache.match(req.url).then(hit => hit || loadLib(cache, req.url)))
     );
   }
   // alles andere: normal übers Netz
