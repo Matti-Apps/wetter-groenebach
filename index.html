@@ -133,13 +133,13 @@ button.btn{border:0;color:#fff;font:inherit;font-weight:600;cursor:pointer}
 <section class="card"><h2>7 Tage</h2><div id="days"></div></section>
 <section class="card"><h2>Konsens-Prognose (2 Modelle)</h2><div class="grid" id="consum"></div><canvas id="cons" role="img" aria-label="Liniendiagramm: Temperaturverlauf der Modelle ICON-D2 und ECMWF sowie ihr Mittelwert für die nächsten 48 Stunden" style="margin-top:12px"></canvas><details class="info"><summary>ⓘ Info</summary><small>Gelb = DWD ICON-D2, grün = ECMWF, weiß = Mittelwert beider Modelle. Die Fläche dazwischen zeigt die Unsicherheit: Je schmaler, desto einiger sind sich die Modelle. Die helle Linie bei 0 ° markiert die Frostgrenze.</small></details></section>
 <section class="card"><h2>Temperaturen je Stunde</h2><details><summary>Stundentabelle anzeigen</summary><small id="twhint" hidden>Seitlich wischen für Niederschlag und Wind →</small><div class="twrap"><div class="tw" tabindex="0" role="region" aria-label="Stundentabelle, seitlich scrollbar"><table id="ttab"></table></div></div><button class="btn" id="ttmore" type="button" aria-expanded="false">Weitere 24 Stunden anzeigen</button><details class="info"><summary>ⓘ Info</summary><small>Temperatur und Niederschlag (mm pro Stunde, „–“ = kein Niederschlag) als Konsens, d. h. Mittelwert der Modelle · Symbol, gefühlte Temperatur und Wind aus dem Hauptmodell · der Pfeil zeigt, in welche Richtung der Wind weht.</small></details></details></section>
-<section class="card"><h2>Niederschlag (48 h)</h2><canvas id="rain" role="img" aria-label="Balkendiagramm: Niederschlag pro Stunde in den nächsten 48 Stunden, getrennt nach Regen, Schneeregen und Schnee"></canvas><details class="info"><summary>ⓘ Info</summary><small>Mittel aus ICON-D2 und ECMWF · Farbe = Art des Niederschlags laut Hauptmodell (blau Regen, violett Schneeregen, weiß Schnee). Gelbe Striche verbinden die Uhrzeit mit ihrem Balken, weiße senkrechte Linien markieren den Tageswechsel.</small></details></section>
-<section class="card"><h2>⛷️ Wintersport &amp; Schnee</h2><div id="wintersum" class="pol"></div><div class="grid" id="snow"></div><details class="info"><summary>ⓘ Info</summary><small>Modellwerte für Grönebach (620 m), keine Pistenmeldung – Liftbetrieb und Pistenzustand bitte beim Betreiber prüfen. Schneefallgrenze: Höhe, ab der Niederschlag als Schnee fällt.</small></details></section>
+<section class="card"><h2>Niederschlag (48 h)</h2><canvas id="rain" role="img" aria-label="Balkendiagramm: Niederschlag pro Stunde in den nächsten 48 Stunden, getrennt nach Regen, Schneeregen und Schnee"></canvas><details class="info"><summary>ⓘ Info</summary><small>Mittel aus ICON-D2 und ECMWF · Farbe = Art des Niederschlags laut Hauptmodell (blau Regen, violett Schneeregen, weiß Schnee). Gelbe Striche verbinden die Uhrzeit mit ihrem Balken, durchgehende weiße Linien bei 0 Uhr markieren den Tageswechsel.</small></details></section>
 <section class="card"><h2>Niederschlagsradar</h2><div id="rnow"></div><div class="rsw" role="group" aria-label="Kartenausschnitt"><button type="button" id="rreg" aria-pressed="true">Region</button><button type="button" id="reu" aria-pressed="false">Europa</button></div><div class="rsw" id="rsub" role="group" aria-label="Europa-Ansicht" style="display:none"><button type="button" id="rpast" aria-pressed="true">Radar (2 Std.)</button><button type="button" id="rfc" aria-pressed="false">Vorhersage (3 Tage)</button></div><div id="map" role="region" aria-label="Niederschlagsradar-Karte"></div>
 <div class="rleg" aria-hidden="true"><span>schwacher Niederschlag</span><i></i><span>Starkregen / Hagel</span></div>
 <div id="fcleg" role="img" aria-label="Farbskala der Niederschlagsvorhersage in mm je 3 Stunden" style="display:none;margin-top:8px"></div>
 <div class="rc"><button id="play" aria-label="Start/Pause">⏸</button><input type="range" id="slider" min="0" max="0" value="0" aria-label="Zeitpunkt"><b id="rtime">–</b></div>
 <small id="rinfo"></small></section>
+<section class="card"><h2>⛷️ Wintersport &amp; Schnee</h2><div id="wintersum" class="pol"></div><div class="grid" id="snow"></div><details class="info"><summary>ⓘ Info</summary><small>Modellwerte für Grönebach (620 m), keine Pistenmeldung – Liftbetrieb und Pistenzustand bitte beim Betreiber prüfen. Schneefallgrenze: Höhe, ab der Niederschlag als Schnee fällt.</small></details></section>
 <section class="card"><h2>Windrose</h2><div class="rose"><div id="rose"></div><div id="rosetxt"></div></div></section>
 <section class="card"><h2>Sonne &amp; Mond</h2><div class="grid" id="sun"></div><div class="moon" id="moon"></div></section>
 <section class="card"><h2>🛰️ ISS über Grönebach</h2><div id="iss"></div><details class="info"><summary>ⓘ Info</summary><small>Überflüge, bei denen die Raumstation mit bloßem Auge als heller, ruhig wandernder Punkt zu sehen ist (bei klarem Himmel). Die Zeiten sind berechnet und können sich nach Bahnmanövern verschieben. Bahndaten: CelesTrak, höchstens alle 2 Stunden neu geladen.</small></details></section>
@@ -455,13 +455,13 @@ function timeAxis(o,T,value,color,dash=[]){
   o.scales.x.title={display:true,text:"Uhrzeit",color:"#fff"};
   o.scales.y.grace="15%";   // Platz oben für die Wochentage
   return{id:"timeAxis",afterDatasetsDraw(chart){
-    const {ctx,chartArea:a,scales:{x,y}}=chart,slot=x.getPixelForValue(1)-x.getPixelForValue(0);
+    const {ctx,chartArea:a,scales:{x,y}}=chart;
     const line=(px,from,to,col,w,d=[])=>{ctx.strokeStyle=col;ctx.lineWidth=w;ctx.setLineDash(d);ctx.beginPath();ctx.moveTo(px,from);ctx.lineTo(px,to);ctx.stroke()};
     const days=[0];
     ctx.save();
     T.forEach((t,i)=>{
-      if(i&&t.slice(11,13)==="00"){days.push(i);line(x.getPixelForValue(i)-slot/2,a.top,a.bottom,"rgba(255,255,255,.75)",1.5)}
-      if(shown(i,chart.width)){
+      if(i&&t.slice(11,13)==="00"){days.push(i);line(x.getPixelForValue(i),a.top,a.bottom+11,"rgba(255,255,255,.75)",1.5)}   // eine Linie genau auf 0 Uhr, bis zur Uhrzeit
+      else if(shown(i,chart.width)){
         const px=x.getPixelForValue(i),v=value(chart,i);
         line(px,a.bottom,a.bottom+11,color,1.5);
         if(v!=null)line(px,a.bottom,y.getPixelForValue(v),color,1.5,dash);
@@ -469,7 +469,7 @@ function timeAxis(o,T,value,color,dash=[]){
     });
     ctx.fillStyle="#fff";ctx.font="bold 12px "+Chart.defaults.font.family;ctx.textBaseline="top";
     days.forEach((i,n)=>{
-      const left=i?x.getPixelForValue(i)-slot/2:a.left,right=n+1<days.length?x.getPixelForValue(days[n+1])-slot/2:a.right;
+      const left=i?x.getPixelForValue(i):a.left,right=n+1<days.length?x.getPixelForValue(days[n+1]):a.right;
       const name=dl(T[i]).slice(0,2);
       if(right-left>=ctx.measureText(name).width+8)ctx.fillText(name,left+4,a.top+1);
     });
@@ -814,15 +814,7 @@ function tripRender(){
   // Die Karte bleibt immer ganz am Ende (nach den Dieselpreisen); nur die Überschrift wechselt
   const card=$("tripcard"),up=!!(home&&home.bad&&best.net-home.net>=2);
   card.querySelector("h2").textContent=up?"🚗 Hier ist es heute besser":"🚗 Ausflugswetter: wohin heute?";
-  // Aktive oder bald beginnende amtliche Warnungen, die das Fahren betreffen (Glätte, Frost, Schnee, Sturm, Gewitter, Nebel …)
-  const now=Date.now(),act=ALERTS.filter(a=>/glätte|glatteis|gefrierend|frost|schnee|sturm|orkan|böen|gewitter|starkregen|nebel/i.test((a.event_de||"")+" "+(a.headline_de||""))
-    &&(!a.expires||Date.parse(a.expires)>now)&&(!a.onset||Date.parse(a.onset)<now+12*36e5));
-  let wbox="";
-  if(act.length){
-    const names=[...new Set(act.map(x=>warnShort(x.headline_de||x.event_de)))],near=cs.slice().sort((a,b)=>a.min-b.min)[0],
-      far=best.min>45&&near?` Kürzere Ziele wie ${near.n} (${near.min} Min.) sind dann sicherer.`:"";
-    wbox=`<div class="pol"><span class="pi">⚠️</span><div><b>Amtliche Warnung: ${esc(names.join(" · "))}</b><br><small>Diese Bewertung kennt nur das Wetter, nicht den Straßenzustand. Bei Glätte oder Sturm sind längere Fahrten riskanter.${esc(far)}</small></div></div>`}
-  el.innerHTML=`<div class="pol"><span class="pi">${rec[0]}</span><div><b>${esc(rec[1])}</b><br><small>${esc(rec[2])}</small></div></div>`+wbox
+  el.innerHTML=`<div class="pol"><span class="pi">${rec[0]}</span><div><b>${esc(rec[1])}</b><br><small>${esc(rec[2])}</small></div></div>`
     +rows.map(x=>`<div class="c${x===hl?" best":""}">${ic(x.icon,x.day)}<div><b>${x.n}${x.home?" (hier)":""}</b><small>${esc(x.text)}${x.min?` · ${x.min} Min. Fahrt`:""}</small></div><span class="t">${r(x.t)}°</span></div>`).join("")
     +`<small class="mut">Stand ${hm(Date.now())} Uhr</small>`;
 }
