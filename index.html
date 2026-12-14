@@ -174,7 +174,7 @@ button.btn{border:0;color:#fff;font:inherit;font-weight:600;cursor:pointer}
 <script>
 // ===== EINSTELLUNGEN – hier darfst du ändern =====
 const LAT = 51.2296, LON = 8.5605, HOEHE = 620;
-const VERSION = "2026-12-14.1";
+const VERSION = "2026-12-14.2";
 // Webcams: Beispiel (ohne // davor einfügen): {name:"Kahler Asten", bild:"https://…/bild.jpg", link:"https://…"}
 // "bild" nur eintragen, wenn der Betreiber die Einbindung erlaubt; sonst nur "link" (öffnet die Seite).
 const WEBCAMS = [
@@ -240,6 +240,16 @@ function sunBand(ra){return ra>=.7?0:ra>=.45?1:ra>=.2?2:3}
 // Niederschlag/Nebel/Gewitter (Code >3) bleiben unverändert; ohne Daten oder nachts gilt der Modellcode.
 // Sonnenschein-Fenster der Stunde j (Summe der VORHERIGEN Stunde). Die erste und letzte Stunde des Tageslichts bleiben
 // außen vor: Die Sonne steht dann so tief, dass sie die Messschwelle (120 W/m² direkt) oft nicht erreicht, obwohl der Himmel klar ist.
+// Symbol und Regenwahrscheinlichkeit müssen zusammenpassen. S = Stundenwerte nach shift().
+// Niederschlags-Codes gelten wie die Menge für die vorherige Stunde, deshalb zählt der Code der Folgestunde.
+// Unter 20 % und unter 0,5 mm gibt es kein Regensymbol (Ausnahme: gefrierend und Gewitter).
+const hourWx=(S,i)=>{
+  const a=S.weather_code[i],b=S.weather_code[i+1],cc=S.cloud_cover?.[i],sky=cc==null?3:cc<20?0:cc<50?1:cc<85?2:3,
+    mm=S.precipitation[i]||0,p=S.precipitation_probability[i];
+  let c=b>=51?b:a>=51?sky:a,trace=false;
+  if(c>=51&&c<95&&!FZ.includes(c)&&p!=null&&p<20&&mm<.5){trace=mm>0||c<=55;c=sky}
+  return{c,trace};
+};
 function sunWin(H,D,j){
   const sd=H.sunshine_duration?.[j],t=H.time[j];if(sd==null||!t)return null;
   const q=D.time.indexOf(t.slice(0,10));if(q<0)return null;
@@ -430,7 +440,7 @@ function render(m){
   const p3=H.pressure_msl?.[k-3],dp=p3==null?null:H.pressure_msl[k]-p3,tw=dp==null?"":dp>=1?"steigend":dp<=-1?"fallend":"stabil",ta=dp==null?"":dp>=1?" ↗":dp<=-1?" ↘":" →",vis=H.visibility?.[k];
   const items=[["Wind",r(n.wind_speed_10m)+" km/h "+dir(n.wind_direction_10m)],["Böen",r(n.wind_gusts_10m)+" km/h"],["Taupunkt",r(n.dew_point_2m)+" °C"],["Sicht",vis==null?"–":r(vis/1000,1).replace(".",",")+" km"],["Luftfeuchte",r(n.relative_humidity_2m)+" %"],["Luftdruck"+(tw?" · "+tw:""),r(n.pressure_msl)+" hPa"+ta],["Bewölkung",r(n.cloud_cover)+" %"],["Niederschlag",r(n.precipitation,1)+" mm"],["Nullgradgrenze",r(fl)+" m"],["UV heute",r(D.uv_index_max[Math.max(0,D.time.indexOf(berlinToday()))],1)]];
   $("now").innerHTML=items.map(([a,b])=>`<div><b>${b}</b><span>${a}</span></div>`).join("");
-  $("hours").innerHTML=H.time.slice(k,k+24).map((x,j)=>`<div class="h">${j===0?"Jetzt":hh(x)}<i>${ic(hourCode(H,D,k+j,H.weather_code[k+j]),dayAt(x))}</i><b>${r(H.temperature_2m[k+j])}°</b><br><small>${S.precipitation_probability[k+j]==null?"&nbsp;":r(S.precipitation_probability[k+j])+"%"}</small></div>`).join("");
+  $("hours").innerHTML=H.time.slice(k,k+24).map((x,j)=>{const wx=hourWx(S,k+j);return`<div class="h">${j===0?"Jetzt":hh(x)}<i>${ic(hourCode(H,D,k+j,wx.c),dayAt(x))}</i><b>${r(H.temperature_2m[k+j])}°</b><br><small>${S.precipitation_probability[k+j]==null?"&nbsp;":r(S.precipitation_probability[k+j])+"%"}${wx.trace?"<br>Niesel?":""}</small></div>`}).join("");
   const avgW=dt=>{let t=0,n=0;H.time.forEach((x,i)=>{const v=H.wind_speed_10m[i];if(x.startsWith(dt)&&v!=null){t+=v;n++}});return n?t/n:null};
   $("days").innerHTML='<div class="d dh"><span>Tag</span><span></span><span class="tp">Min / Max</span><span>Sonne<br>Std.</span><span>Wind<br>km/h</span><span>Nieder-<br>schlag<br>mm · %</span></div>'+D.time.map((x,j)=>{if(x<berlinToday())return"";const mn=D.temperature_2m_min[j],mx=D.temperature_2m_max[j],pp=D.precipitation_probability_max?.[j];
     return `<div class="d"><span>${dayLbl(x)}</span><span>${ic(dayCode(D,j))}</span><span class="tp">${r(mn)}° / <b>${r(mx)}°</b></span><span>${D.sunshine_duration[j]==null?"–":r(D.sunshine_duration[j]/3600,1)}</span><span>${r(avgW(x))}</span><span>${r(D.precipitation_sum[j],1)}<br><small class="mut">${pp==null?"&nbsp;":r(pp)+" %"}</small></span></div>`}).join("");
@@ -501,7 +511,7 @@ function cons(c,m){
   let rows="",last="";
   for(let i=0;i<48;i++){const t=H.time[k+i];if(!t)break;const dd=t.slice(0,10),j=wi[t],xc=i>=24?" x":"";
     if(dd!==last){last=dd;rows+=`<tr class="dy${xc}"><td colspan="7">${new Date(t).toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"})}</td></tr>`}
-    rows+=`<tr class="${i===0?"now":""}${xc}"><td>${hh(t)}</td><td>${j==null?"":ic(hourCode(W,D,j,W.weather_code[j]),dayAt(t))}</td><td><b>${f1(mean[i])}</b></td><td>${f1(W.apparent_temperature?.[j])}</td>${extra(t)}</tr>`}
+    rows+=`<tr class="${i===0?"now":""}${xc}"><td>${hh(t)}</td><td>${j==null?"":ic(hourCode(W,D,j,hourWx(W,j).c),dayAt(t))}</td><td><b>${f1(mean[i])}</b></td><td>${f1(W.apparent_temperature?.[j])}</td>${extra(t)}</tr>`}
   $("ttab").innerHTML='<thead><tr><th>Uhr</th><th></th><th>Temp.<br>°C</th><th>Gefühlt<br>°C</th><th>Niederschl.<br>mm</th><th>Wind<br>km/h</th><th>Richt.</th></tr></thead><tbody>'+rows+'</tbody>';
   const lines=M.map(x=>H["temperature_2m_"+x]?H["temperature_2m_"+x].slice(k,k+48):[]);
   const T=H.time.slice(k,k+48),o=axOpt("°C",true),axis=timeAxis(o,T,(chart,i)=>mean[i],"rgba(255,255,255,.7)",[3,3]);
