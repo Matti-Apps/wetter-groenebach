@@ -20,7 +20,8 @@ const LIBS = [
   "https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js", 
   "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css", 
   "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js", 
-  "https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.min.js"
+  "https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.min.js",
+  "https://cdn.jsdelivr.net/npm/satellite.js@5.0.0/dist/satellite.min.js"
 ];
 const LIB_HOSTS = ["cdnjs.cloudflare.com", "cdn.jsdelivr.net"];
 
